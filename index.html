@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Reminder · School Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#f6f8fc;color:#1e293b;line-height:1.5}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;background:#0b1e33;color:#e2e8f0;display:flex;flex-direction:column;padding:1.5rem 0;flex-shrink:0;transition:all .2s}
+.sidebar-brand{font-size:1.3rem;font-weight:700;padding:0 1.5rem 1.5rem 1.5rem;border-bottom:1px solid #1e2e47;letter-spacing:-.3px;display:flex;align-items:center;gap:.5rem;color:#fff}
+.sidebar-brand i{color:#4f9cf7}
+.sidebar-nav{margin-top:1rem;display:flex;flex-direction:column;gap:.2rem}
+.nav-item{display:flex;align-items:center;gap:.9rem;padding:.75rem 1.5rem;color:#b1c3d9;font-weight:500;cursor:pointer;transition:.15s;border-left:3px solid transparent}
+.nav-item i{width:20px;font-size:1.1rem}
+.nav-item:hover{background:#132a42;color:#fff}
+.nav-item.active{background:#132a42;color:#fff;border-left-color:#4f9cf7}
+.sidebar-footer{margin-top:auto;padding:1rem 1.5rem;border-top:1px solid #1e2e47;font-size:.8rem;color:#7b8fa5}
+.main{flex:1;display:flex;flex-direction:column;background:#f6f8fc;min-width:0}
+.topbar{background:#fff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;gap:.8rem}
+.topbar h2{font-size:1.4rem;font-weight:600;color:#0b1e33}
+.user-info{display:flex;align-items:center;gap:1rem}
+.user-badge{background:#eef4ff;padding:.4rem 1rem;border-radius:30px;font-size:.85rem;font-weight:600;color:#1e4a7a;display:flex;align-items:center;gap:.5rem}
+.btn-logout{background:transparent;border:1px solid #cbd5e1;padding:.45rem 1rem;border-radius:30px;font-weight:500;font-size:.85rem;cursor:pointer;transition:.15s;color:#334155}
+.btn-logout:hover{background:#f1f5f9;border-color:#94a3b8}
+.content{padding:2rem;flex:1;overflow-y:auto}
+.card{background:#fff;border-radius:18px;padding:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,.02);border:1px solid #eef2f6;margin-bottom:1.5rem}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:.8rem}
+.card-header h3{font-size:1.1rem;font-weight:600;color:#0b1e33;display:flex;align-items:center;gap:.6rem}
+.btn{background:#fff;border:1px solid #cbd5e1;padding:.55rem 1.2rem;border-radius:30px;font-weight:500;font-size:.85rem;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.5rem;color:#1e293b}
+.btn-primary{background:#1e4a7a;border-color:#1e4a7a;color:#fff}
+.btn-primary:hover{background:#153a60}
+.btn-sm{padding:.35rem 1rem;font-size:.78rem}
+.btn-danger{background:#fee2e2;border-color:#fecaca;color:#b91c1c}
+.btn-danger:hover{background:#fecaca}
+.btn-outline{background:transparent;border:1px solid #cbd5e1}
+.btn-outline:hover{background:#f8fafc}
+.btn-success{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+.btn-success:hover{background:#bbf7d0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;padding:.75rem .5rem;font-weight:600;color:#475569;border-bottom:1px solid #e2e8f0;font-size:.8rem;text-transform:uppercase;letter-spacing:.3px}
+td{padding:.85rem .5rem;border-bottom:1px solid #f1f5f9;color:#1e293b;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:.25rem .75rem;border-radius:30px;font-size:.75rem;font-weight:600}
+.status-submitted{background:#dcfce7;color:#166534}
+.status-pending{background:#fef9c3;color:#854d0e}
+.status-graded{background:#dbeafe;color:#1e40af}
+.status-not-submitted{background:#fee2e2;color:#991b1b}
+.status-active{background:#dcfce7;color:#166534}
+.status-inactive{background:#fee2e2;color:#991b1b}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:#64748b}
+.empty-state i{font-size:2.5rem;color:#cbd5e1;margin-bottom:.8rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.85rem;font-weight:500;margin-bottom:.35rem;color:#334155}
+.form-control{width:100%;padding:.7rem 1rem;border:1px solid #cbd5e1;border-radius:12px;font-size:.9rem;font-family:inherit;transition:.15s}
+.form-control:focus{outline:none;border-color:#1e4a7a;box-shadow:0 0 0 3px rgba(30,74,122,.1)}
+.file-note{font-size:.75rem;color:#64748b;margin-top:.3rem}
+.login-container{max-width:480px;margin:4rem auto;padding:0 1.5rem}
+.login-card{background:#fff;border-radius:28px;padding:2.5rem;box-shadow:0 20px 40px rgba(0,0,0,.05);border:1px solid #eef2f6}
+.login-tabs{display:flex;gap:.5rem;margin-bottom:2rem;background:#f1f5f9;padding:.3rem;border-radius:40px}
+.login-tab{flex:1;text-align:center;padding:.6rem;border-radius:30px;font-weight:500;font-size:.9rem;cursor:pointer;transition:.15s;color:#475569}
+.login-tab.active{background:#fff;color:#0b1e33;box-shadow:0 2px 8px rgba(0,0,0,.04);font-weight:600}
+.error-msg{color:#b91c1c;font-size:.85rem;margin-top:.5rem;display:none}
+.hidden{display:none!important}
+@media(max-width:768px){.sidebar{width:70px;padding:1rem 0}.sidebar-brand span,.nav-item span,.sidebar-footer{display:none}.sidebar-brand{justify-content:center;padding:0 0 1rem 0}.nav-item{justify-content:center;padding:.9rem}.nav-item i{font-size:1.3rem}.content{padding:1rem}.topbar{padding:.8rem 1rem}.topbar h2{font-size:1.1rem}}
+@media(max-width:480px){.login-card{padding:1.5rem}.user-info{flex-wrap:wrap}}
+.text-muted{color:#64748b;font-size:.85rem}
+.marks-input{width:70px;padding:.3rem .5rem;border:1px solid #cbd5e1;border-radius:8px;font-size:.85rem;text-align:center}
+.action-cell{display:flex;gap:.4rem;flex-wrap:wrap}
+.notice-item{border-bottom:1px solid #f1f5f9;padding:1rem 0;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.notice-item:last-child{border-bottom:none}
+.notice-content{flex:1}
+.notice-content h4{font-size:1rem;font-weight:600;margin-bottom:.2rem}
+.notice-content p{color:#475569;font-size:.9rem}
+.notice-meta{font-size:.75rem;color:#94a3b8;margin-top:.3rem}
+.performance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:#f8fafc;border-radius:16px;padding:1.2rem;text-align:center;border:1px solid #eef2f6}
+.stat-card .stat-value{font-size:1.8rem;font-weight:700;color:#0b1e33}
+.stat-card .stat-label{font-size:.8rem;color:#64748b;text-transform:uppercase;letter-spacing:.3px}
+.form-row{display:flex;gap:1rem;flex-wrap:wrap}
+.form-row .form-group{flex:1 1 200px}
+.credential-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:1rem;margin-top:1rem}
+.credential-box p{margin:.2rem 0;font-size:.9rem}
+.credential-box strong{color:#0369a1}
+.assignment-desc{font-size:.85rem;color:#475569;margin-top:.2rem;max-width:300px}
+.attachment-badge{background:#eef4ff;border-radius:30px;padding:.15rem .7rem;font-size:.7rem;font-weight:600;color:#1e4a7a;display:inline-flex;align-items:center;gap:.3rem}
+.success-toast{background:#dcfce7;color:#166534;padding:.7rem 1.2rem;border-radius:30px;font-weight:500;font-size:.9rem;display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1rem;border:1px solid #bbf7d0;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.reminder-banner{background:linear-gradient(135deg,#fff7ed 0%,#ffedd5 100%);border:1px solid #fed7aa;border-radius:18px;padding:1.2rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:flex-start;gap:1rem;animation:fadeIn .3s ease}
+.reminder-banner-icon{background:#fb923c;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.reminder-banner-content{flex:1}
+.reminder-banner-content h4{font-size:1rem;font-weight:700;color:#9a3412;margin-bottom:.2rem}
+.reminder-banner-content p{font-size:.9rem;color:#7c2d12;margin-bottom:.5rem}
+.reminder-list{list-style:none;padding:0}
+.reminder-list li{padding:.4rem 0;font-size:.88rem;color:#7c2d12;display:flex;align-items:flex-start;gap:.5rem;border-bottom:1px dashed #fed7aa}
+.reminder-list li:last-child{border-bottom:none}
+.reminder-list li i{color:#ea580c;margin-top:.2rem;font-size:.85rem}
+.reminder-badge{display:inline-block;background:#fb923c;color:#fff;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:20px;margin-left:.3rem;text-transform:uppercase;letter-spacing:.3px;vertical-align:middle}
+.reminder-notice-item{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:.9rem 1rem;margin-bottom:.8rem;display:flex;align-items:flex-start;gap:.8rem;animation:fadeIn .3s ease}
+.reminder-notice-item i{color:#ea580c;font-size:1.1rem;margin-top:.15rem}
+.reminder-notice-item .reminder-notice-body{flex:1}
+.reminder-notice-item .reminder-notice-body h4{font-size:.95rem;font-weight:600;color:#9a3412;margin-bottom:.15rem}
+.reminder-notice-item .reminder-notice-body p{font-size:.85rem;color:#7c2d12}
+.reminder-notice-item .reminder-notice-meta{font-size:.72rem;color:#c2410c;margin-top:.3rem}
+.reminder-notice-item.unread{border-left:4px solid #ea580c;background:#fff7ed}
+.reminder-notice-item.read{border-left:4px solid #cbd5e1;background:#f8fafc;opacity:.85}
+.reminder-notice-item.read .reminder-notice-body h4,.reminder-notice-item.read .reminder-notice-body p{color:#64748b}
+.reminder-status-toggle{font-size:.72rem;color:#c2410c;background:transparent;border:1px solid #fed7aa;padding:.2rem .6rem;border-radius:20px;cursor:pointer;font-weight:500;transition:.15s;white-space:nowrap}
+.reminder-status-toggle:hover{background:#fed7aa}
+.reminder-section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem}
+.reminder-count-badge{background:#ea580c;color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .55rem;border-radius:20px;margin-left:.4rem}
+.file-link{color:#1e4a7a;text-decoration:none;font-weight:500;cursor:pointer}
+.file-link:hover{text-decoration:underline}
+.correction-card{background:#fef9e7;border:1px solid #fde68a;border-radius:14px;padding:1rem 1.2rem;margin-top:.8rem;animation:fadeIn .3s ease}
+.correction-card.correction-missed{background:#fef2f2;border-color:#fecaca}
+.correction-card.correction-resubmitted{background:#f0fdf4;border-color:#bbf7d0}
+.correction-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap}
+.correction-header h4{font-size:.9rem;font-weight:700;color:#92400e;margin:0}
+.correction-card.correction-missed .correction-header h4{color:#991b1b}
+.correction-card.correction-resubmitted .correction-header h4{color:#166534}
+.correction-message{background:#fffbeb;border-radius:10px;padding:.7rem .9rem;font-size:.85rem;color:#78350f;margin:.5rem 0;border-left:3px solid #f59e0b;white-space:pre-wrap}
+.correction-card.correction-missed .correction-message{background:#fef2f2;border-left-color:#ef4444;color:#7f1d1d}
+.correction-card.correction-resubmitted .correction-message{background:#f0fdf4;border-left-color:#22c55e;color:#14532d}
+.correction-meta{display:flex;flex-wrap:wrap;gap:1rem;font-size:.78rem;color:#92400e;margin-top:.4rem}
+.correction-card.correction-missed .correction-meta{color:#991b1b}
+.correction-card.correction-resubmitted .correction-meta{color:#166534}
+.correction-meta span{display:inline-flex;align-items:center;gap:.3rem}
+.correction-actions{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.file-history-item{display:flex;align-items:center;gap:.6rem;padding:.4rem 0;font-size:.83rem;border-bottom:1px dashed #e2e8f0;flex-wrap:wrap}
+.file-history-item:last-child{border-bottom:none}
+.file-history-label{font-weight:600;color:#475569;min-width:110px}
+.deadline-missed-badge{background:#fee2e2;color:#991b1b;padding:.2rem .6rem;border-radius:20px;font-size:.7rem;font-weight:700;display:inline-flex;align-items:center;gap:.3rem}
+.correction-status-badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.correction-status-pending{background:#fef3c7;color:#92400e}
+.correction-status-resubmitted{background:#dcfce7;color:#166534}
+.correction-status-missed{background:#fee2e2;color:#991b1b}
+.correction-status-graded{background:#dbeafe;color:#1e40af}
+.emergency-card{background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:1rem 1.2rem;margin-top:.8rem;animation:fadeIn .3s ease}
+.emergency-card.emergency-approved{background:#f0fdf4;border-color:#bbf7d0}
+.emergency-card.emergency-rejected{background:#f8fafc;border-color:#e2e8f0}
+.emergency-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap}
+.emergency-header h4{font-size:.9rem;font-weight:700;color:#991b1b;margin:0}
+.emergency-card.emergency-approved .emergency-header h4{color:#166534}
+.emergency-card.emergency-rejected .emergency-header h4{color:#475569}
+.emergency-message{background:#fff;border-radius:10px;padding:.7rem .9rem;font-size:.85rem;color:#7f1d1d;margin:.5rem 0;border-left:3px solid #ef4444;white-space:pre-wrap}
+.emergency-card.emergency-approved .emergency-message{border-left-color:#22c55e;color:#14532d}
+.emergency-card.emergency-rejected .emergency-message{border-left-color:#94a3b8;color:#475569}
+.emergency-meta{display:flex;flex-wrap:wrap;gap:1rem;font-size:.78rem;color:#991b1b;margin-top:.4rem}
+.emergency-card.emergency-approved .emergency-meta{color:#166534}
+.emergency-card.emergency-rejected .emergency-meta{color:#64748b}
+.emergency-meta span{display:inline-flex;align-items:center;gap:.3rem}
+.emergency-actions{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.emergency-status-badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.emergency-status-pending{background:#fef3c7;color:#92400e}
+.emergency-status-approved{background:#dcfce7;color:#166534}
+.emergency-status-rejected{background:#f1f5f9;color:#475569}
+.emergency-status-expired{background:#fee2e2;color:#991b1b}
+.emergency-badge{display:inline-block;background:#dc2626;color:#fff;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:20px;margin-left:.3rem;text-transform:uppercase;letter-spacing:.3px;vertical-align:middle}
+/* ===== AI REVIEW STYLES ===== */
+.ai-card{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:1rem 1.2rem;margin-top:.8rem;animation:fadeIn .3s ease}
+.ai-card.ai-unverified{background:#f8fafc;border-color:#e2e8f0}
+.ai-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;flex-wrap:wrap}
+.ai-header h4{font-size:.9rem;font-weight:700;color:#5b21b6;margin:0}
+.ai-card.ai-unverified .ai-header h4{color:#475569}
+.ai-badge{display:inline-block;padding:.15rem .6rem;border-radius:20px;font-size:.68rem;font-weight:700;background:#ede9fe;color:#5b21b6}
+.ai-section{margin:.5rem 0;font-size:.85rem;color:#3730a3}
+.ai-section strong{color:#4c1d95}
+.ai-section ul{margin:.3rem 0 0 1.2rem;padding:0}
+.ai-section li{margin-bottom:.2rem}
+.ai-meta{font-size:.72rem;color:#6d28d9;margin-top:.5rem}
+.ai-unverified-note{font-size:.8rem;color:#64748b;margin-top:.3rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   INDEXEDDB FILE STORAGE
+   ============================================================ */
+const IDB_NAME='StudentReminderFiles',IDB_STORE='files';let idbDB=null;
+function openIDB(){return new Promise((res,rej)=>{if(idbDB){res(idbDB);return}const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains(IDB_STORE))d.createObjectStore(IDB_STORE,{keyPath:'id'})};r.onsuccess=e=>{idbDB=e.target.result;res(idbDB)};r.onerror=e=>rej(e.target.error)})}
+async function idbPutFile(id,data){const db=await openIDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).put({id,data});tx.oncomplete=()=>res();tx.onerror=e=>rej(e.target.error)})}
+async function idbGetFile(id){const db=await openIDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readonly');const r=tx.objectStore(IDB_STORE).get(id);r.onsuccess=()=>res(r.result?r.result.data:null);r.onerror=e=>rej(e.target.error)})}
+async function idbDeleteFile(id){const db=await openIDB();return new Promise((res,rej)=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).delete(id);tx.oncomplete=()=>res();tx.onerror=e=>rej(e.target.error)})}
+async function uploadProjectFileToStorage(authUid, projectId, submissionId, file) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+  const storagePath =
+    `${authUid}/${projectId}/${submissionId}/${safeName}`;
+
+  const { error } = await supabaseClient
+    .storage
+    .from('project-files')
+    .upload(storagePath, file, {
+      upsert: false,
+      contentType: file.type || 'application/octet-stream'
+    });
+
+  if (error) {
+    throw new Error('Storage upload failed: ' + error.message);
+  }
+
+  return storagePath;
+}
+
+/* ============================================================
+   DATA STORAGE
+   ============================================================ */
+const SUPABASE_URL = "https://jzcvhkdvmlvhiievscms.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_m-kzpQNUalPKmdfXuIaCmg_qnj80BzX";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+const DB_KEY='studentReminderDB_v5';
+const defaultDB={users:[{id:'admin-1',role:'admin',name:'Admin',password:'admin123',active:true}],projects:[],submissions:[],notices:[],reminders:[],corrections:[],emergencyRequests:[],aiReviews:[]};
+function loadDB(){const s=localStorage.getItem(DB_KEY);if(s){try{const db=JSON.parse(s);if(!db.users.some(u=>u.role==='admin'))db.users.push({id:'admin-1',role:'admin',name:'Admin',password:'admin123',active:true});['reminders','corrections','emergencyRequests','aiReviews','projects','submissions','notices'].forEach(k=>{if(!db[k])db[k]=[]});return db}catch(e){console.warn('parse fail')}}return JSON.parse(JSON.stringify(defaultDB))}
+function saveDB(db){const slim=JSON.parse(JSON.stringify(db));slim.submissions.forEach(s=>{delete s.fileData});slim.corrections.forEach(c=>{delete c.returnedFileData});slim.emergencyRequests.forEach(r=>{delete r.attachmentData});localStorage.setItem(DB_KEY,JSON.stringify(slim))}
+let currentUser=null,currentDB=loadDB();
+
+function generateId(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6)}
+async function loadSupabaseNotices() {
+    const { data, error } = await supabaseClient
+        .from('app_notices')
+        .select('id, data, created_at')
+        .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const db = loadDB();
+
+    db.notices = (data || []).map(row => ({
+        ...row.data,
+        id: row.id
+    }));
+
+    saveDB(db);
+    currentDB = db;
+}
+async function loadSupabaseProjects() {
+    const { data, error } = await supabaseClient
+        .from('app_projects')
+        .select('id, data, created_at')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        throw new Error('Could not load projects: ' + error.message);
+    }
+
+    const db = loadDB();
+
+    db.projects = (data || []).map(row => ({
+        ...row.data,
+        id: row.id
+    }));
+
+    saveDB(db);
+    currentDB = db;
+}
+function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+async function saveAIReviewToSupabase(review, submissionId = null) {
+    const report = {
+        ...review,
+        studentAuthId: currentUser.authUserId,
+        submissionId: submissionId
+    };
+
+    const { error } = await supabaseClient
+        .from('app_ai_reviews')
+        .insert({
+            id: generateId(),
+            data: report,
+            submission_id: submissionId
+        });
+
+    if (error) {
+        throw new Error('AI report save failed: ' + error.message);
+    }
+}
+async function loadSupabaseTeacherData() {
+
+    // 1. Load student profiles visible to this teacher
+    const { data: profiles, error: profileError } =
+        await supabaseClient
+            .from('profiles')
+            .select('id, login_id, full_name, role, class_id, active')
+            .eq('role', 'student');
+
+    if (profileError) {
+        throw new Error(
+            'Could not load student profiles: ' + profileError.message
+        );
+    }
+
+    // 2. Load class names and sections
+    const classIds = [
+        ...new Set((profiles || []).map(p => p.class_id).filter(Boolean))
+    ];
+
+    let classRows = [];
+
+    if (classIds.length > 0) {
+        const { data, error } = await supabaseClient
+            .from('classes')
+            .select('id, grade, section')
+            .in('id', classIds);
+
+        if (error) {
+            throw new Error(
+                'Could not load student classes: ' + error.message
+            );
+        }
+
+        classRows = data || [];
+    }
+
+    // 3. Convert Supabase student profiles to the format
+    //    already used by the teacher dashboard
+    const remoteStudents = (profiles || []).map(p => {
+        const cls = classRows.find(c => c.id === p.class_id);
+
+        return {
+            id: p.login_id,
+            role: 'student',
+            name: p.full_name,
+            class: cls ? cls.grade : '',
+            section: cls ? (cls.section || '') : '',
+            active: p.active,
+            roll: ''
+        };
+    });
+
+    // 4. Load submissions visible to this teacher
+    const { data: submissions, error: submissionError } =
+        await supabaseClient
+            .from('app_submissions')
+            .select('id, data, student_id, project_id, created_at')
+            .order('created_at', { ascending: false });
+
+    if (submissionError) {
+        throw new Error(
+            'Could not load submissions: ' + submissionError.message
+        );
+    }
+
+    
+    // 5. Convert submissions and keep only the latest
+    // accepted submission for each student and project.
+
+    const remoteSubmissionsRaw = (submissions || []).map(row => {
+        const studentProfile = (profiles || []).find(
+            p => p.id === row.student_id
+        );
+
+        return {
+            ...row.data,
+            id: row.id,
+            assignmentId: row.project_id || row.data?.assignmentId,
+            studentId: row.data?.studentId || studentProfile?.login_id,
+            storagePath: row.data?.storagePath || null,
+            submittedAt: row.data?.submittedAt || row.created_at
+        };
+    }).filter(s => s.studentId && s.assignmentId);
+
+    // Newest submission first
+    remoteSubmissionsRaw.sort((a, b) =>
+        (Date.parse(b.submittedAt) || 0) -
+        (Date.parse(a.submittedAt) || 0)
+    );
+
+    // Keep only one submission per student per project
+    const latestByStudentProject = new Map();
+
+    for (const submission of remoteSubmissionsRaw) {
+        const key = `${submission.studentId}::${submission.assignmentId}`;
+
+        if (!latestByStudentProject.has(key)) {
+            latestByStudentProject.set(key, submission);
+        }
+    }
+
+    const remoteSubmissions = [
+        ...latestByStudentProject.values()
+    ];
+
+    // 6. Update local dashboard data
+    const db = loadDB();
+
+    db.users = [
+        ...db.users.filter(u => u.role !== 'student'),
+        ...remoteStudents
+    ];
+
+    db.submissions = remoteSubmissions;
+
+    saveDB(db);
+    currentDB = db;
+}
+function formatDateTime(iso){if(!iso)return'—';const d=new Date(iso);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function getProjectById(id){return currentDB.projects.find(p=>p.id===id)}
+function getUserName(id){const u=currentDB.users.find(x=>x.id===id);return u?u.name:id}
+function getTeacherClasses(){if(currentUser.classes&&currentUser.classes.length>0)return currentUser.classes;if(currentUser.class)return[{class:currentUser.class,section:currentUser.section||''}];return[]}
+function isTeacherProjectAllowed(p) {
+    if (!p) return false;
+
+    const assignedSubjects = currentUser.subjects || [];
+
+    const subjectAllowed = assignedSubjects.some(
+        s => s.trim().toLowerCase() ===
+             String(p.subject || '').trim().toLowerCase()
+    );
+
+    const classAllowed = getTeacherClasses().some(
+        tc => tc.class === p.class &&
+              (tc.section || '') === (p.section || '')
+    );
+
+    return subjectAllowed && classAllowed;
+}
+function generateStudentId() {
+    return 'STU' + Date.now() + Math.floor(Math.random() * 1000);
+}
+function generateTeacherId(){const ex=loadDB().users.filter(u=>u.role==='teacher').map(u=>u.id);let c=1001;while(ex.includes('TCH'+c))c++;return'TCH'+c}
+
+/* ============================================================
+   DEADLINE REMINDERS
+   ============================================================ */
+const REMINDER_DAYS=3,REMINDER_INTERVAL_HOURS=12;
+function generateDeadlineReminders(studentId,db){const student=db.users.find(u=>u.id===studentId&&u.role==='student');if(!student)return[];const today=new Date();today.setHours(0,0,0,0);const now=new Date();const out=[];
+db.projects.filter(p=>p.class===student.class&&(p.section===student.section||!p.section)).forEach(p=>{
+if(!p.dueDate)return;
+const hasSub=db.submissions.some(s=>s.studentId===studentId&&s.assignmentId===p.id);
+if(hasSub)return;
+let eff=p.dueDate;
+const em=db.emergencyRequests.find(r=>r.studentId===studentId&&r.assignmentId===p.id&&r.status==='approved');
+if(em&&em.revisedDeadline)eff=em.revisedDeadline;
+const due=new Date(eff);due.setHours(0,0,0,0);const diff=Math.ceil((due-today)/(864e5));
+if(diff>REMINDER_DAYS)return;
+const key=`${studentId}_project_${p.id}`;const ex=db.reminders.find(r=>r.reminderKey===key);
+if(ex){if(ex.read){const ra=ex.readAt?new Date(ex.readAt):new Date(ex.createdAt);const hrs=(now-ra)/36e5;if(hrs>=REMINDER_INTERVAL_HOURS){ex.read=false;ex.readAt=null;ex.daysRemaining=diff;ex.dueDate=eff;ex.message=`"${p.title}" (${p.subject}) is due on ${formatDate(eff)}.`;ex.createdAt=now.toISOString()}else{ex.daysRemaining=diff}}else{ex.daysRemaining=diff;ex.dueDate=eff}return}
+out.push({id:generateId(),reminderKey:key,studentId,assignmentId:p.id,type:'project',title:p.title,subject:p.subject,dueDate:eff,daysRemaining:diff,message:`"${p.title}" (${p.subject}) is due on ${formatDate(eff)}.`,createdAt:now.toISOString(),read:false,readAt:null})});return out}
+function checkDeadlineReminders(){if(!currentUser||currentUser.role!=='student')return;const db=loadDB();const nr=generateDeadlineReminders(currentUser.id,db);if(nr.length)db.reminders.push(...nr);saveDB(db);currentDB=db}
+function getStudentReminders(sid){return currentDB.reminders.filter(r=>r.studentId===sid).sort((a,b)=>a.read!==b.read?(a.read?1:-1):new Date(b.createdAt)-new Date(a.createdAt))}
+function getUnreadReminderCount(sid){return currentDB.reminders.filter(r=>r.studentId===sid&&!r.read).length}
+function autoMarkRemindersRead(sid){const db=loadDB();let ch=false;db.reminders.forEach(r=>{if(r.studentId===sid&&!r.read){const hs=db.submissions.some(s=>s.studentId===sid&&s.assignmentId===r.assignmentId);if(!hs){r.read=true;r.readAt=new Date().toISOString();ch=true}}});if(ch){saveDB(db);currentDB=db}}
+window.markReminderRead=function(id){const db=loadDB();const r=db.reminders.find(x=>x.id===id);if(r&&r.studentId===currentUser.id){r.read=!r.read;r.readAt=r.read?new Date().toISOString():null;saveDB(db);currentDB=db;render()}}
+window.markAllRemindersRead=function(){const db=loadDB();db.reminders.forEach(r=>{if(r.studentId===currentUser.id){r.read=true;r.readAt=new Date().toISOString()}});saveDB(db);currentDB=db;render()}
+
+/* ============================================================
+   CORRECTIONS
+   ============================================================ */
+function applyCorrectionDeadlines(){const db=loadDB();const now=new Date();let ch=false;db.corrections.forEach(c=>{if(c.status==='pending'&&c.deadline){if(now>new Date(c.deadline)){c.status='missed';c.resolvedAt=now.toISOString();ch=true;const sub=db.submissions.find(s=>s.studentId===c.studentId&&s.assignmentId===c.assignmentId);if(sub){sub.marks=0;sub.marksOverridden=true;sub.deadlineMissed=true;sub.deadlineMissedAt=now.toISOString()}}}});if(ch){saveDB(db);currentDB=db}return ch}
+function getCorrection(sid,aid){return currentDB.corrections.find(c=>c.studentId===sid&&c.assignmentId===aid)}
+function getStudentCorrections(sid){return currentDB.corrections.filter(c=>c.studentId===sid).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))}
+
+/* ============================================================
+   EMERGENCY REQUESTS
+   ============================================================ */
+function canSubmitEmergencyRequest(sid,pid){const p=currentDB.projects.find(x=>x.id===pid);if(!p)return false;const now=new Date();now.setHours(0,0,0,0);const ex=currentDB.emergencyRequests.find(r=>r.studentId===sid&&r.assignmentId===pid&&(r.status==='pending'||r.status==='approved'));if(ex)return false;const hs=currentDB.submissions.some(s=>s.studentId===sid&&s.assignmentId===pid);if(hs)return false;const ad=new Date(p.createdAt);ad.setHours(0,0,0,0);const dd=new Date(p.dueDate);dd.setHours(0,0,0,0);const cut=new Date(dd);cut.setDate(cut.getDate()-1);return now>=ad&&now<cut}
+function getEmergencyRequest(sid,pid){return currentDB.emergencyRequests.find(r=>r.studentId===sid&&r.assignmentId===pid)}
+function getTeacherEmergencyRequests(tcs){const set=new Set(tcs.map(t=>t.class+'||'+(t.section||'')));return currentDB.emergencyRequests.filter(r=>{const p=currentDB.projects.find(x=>x.id===r.assignmentId);if(!p)return false;return set.has(p.class+'||'+(p.section||''))}).sort((a,b)=>({pending:0,approved:1,rejected:2,expired:3}[a.status]||0)-({pending:0,approved:1,rejected:2,expired:3}[b.status]||0))}
+function applyEmergencyRequestDeadlines(){const db=loadDB();const now=new Date();let ch=false;db.emergencyRequests.forEach(r=>{if(r.status==='pending'){const p=db.projects.find(x=>x.id===r.assignmentId);if(p){const dd=new Date(p.dueDate);dd.setHours(0,0,0,0);if(now>=dd){r.status='expired';r.resolvedAt=now.toISOString();ch=true}}}});if(ch){saveDB(db);currentDB=db}return ch}
+
+/* ============================================================
+   AI PROJECT REVIEW — HONEST LOCAL ANALYZER
+   ------------------------------------------------------------
+   NOTE: This is NOT a cloud LLM. It is a deterministic local
+   analyzer that reads real extracted text. It never invents
+   feedback for unreadable/binary files. A secure backend
+   endpoint (see AI_BACKEND_ENDPOINT) can replace it.
+   ============================================================ */
+const AI_BACKEND_ENDPOINT="https://jzcvhkdvmlvhiievscms.supabase.co/functions/v1/analyze-project"; // Set to e.g. '/api/ai-review' with server-side key when available.
+
+function extractTextPreview(dataUrl,fileName){
+  const ext=(fileName.split('.').pop()||'').toLowerCase();
+  if(['txt','md','csv','html','htm','js','css','json','xml'].includes(ext)){
+    try{
+      const comma=dataUrl.indexOf(',');
+      const b64=dataUrl.substring(comma+1);
+      const bin=atob(b64);
+      const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      let txt=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+      return{extractable:true,text:txt.substring(0,20000),ext};
+    }catch(e){return{extractable:false,ext,reason:'File could not be decoded as text.'}}
+  }
+  // PDFs and Office docs require parsing libraries; we refuse to fabricate.
+  return{extractable:false,ext,reason:`Binary format (.${ext}) cannot be safely parsed in this browser build. A backend parser is required for full content analysis.`};
+}
+
+function heuristicReview(text,instructions,projectTitle){
+  const lower=text.toLowerCase();
+  const inst=(instructions||'').toLowerCase();
+  const completed=[],missing=[],errors=[],suggestions=[];
+  const keywords=[];
+  const wordMatches=inst.match(/[a-z]{4,}/g)||[];
+  const stop=new Set(['with','this','that','from','have','will','must','should','need','your','their','into','also','each','about','where','when','which','there','these','those','using','make','sure','please','work','file','submit']);
+  const seen=new Set();
+  wordMatches.forEach(w=>{if(!stop.has(w)&&!seen.has(w)&&keywords.length<18){seen.add(w);keywords.push(w)}});
+  keywords.forEach(k=>{if(lower.includes(k))completed.push(`Mentions "${k}" from the instructions.`);else missing.push(`No mention of "${k}" from the instructions.`)});
+  if(text.trim().length<80)errors.push('Content is very short — may be incomplete.');
+  if(/todo|fixme|placeholder|lorem ipsum/i.test(text))errors.push('Contains placeholder/TODO text.');
+  const sentences=text.split(/[.!?]+/).filter(s=>s.trim().length>8);
+  if(sentences.length<3)suggestions.push('Expand the explanation with more complete sentences.');
+  if(!completed.length)suggestions.push('Review the project instructions and explicitly address each required point.');
+  if(!suggestions.length)suggestions.push('Consider adding concrete examples or references to strengthen the submission.');
+  return{completed,missing,errors,suggestions,keywordsFound:completed.length,totalKeywords:keywords.length};
+}
+
+async function runAIReview(submissionId,projectId,fileName,fileDataUrl){
+  const project=getProjectById(projectId);
+
+  const base={
+    id:generateId(),
+    submissionId,
+    projectId,
+    studentId:currentUser?currentUser.id:null,
+    createdAt:new Date().toISOString(),
+    source:'backend'
+  };
+
+  const ext=(fileName.split('.').pop()||'').toLowerCase();
+
+  const allowedExtensions=['pdf','jpg','jpeg','png'];
+
+  if(!allowedExtensions.includes(ext)){
+    return Object.assign(base,{
+      status:'unverified',
+      accepted:false,
+      reason:'Unsupported file type. Please upload a PDF, JPG, JPEG, or PNG file.'
+    });
+  }
+
+  if(!project){
+    return Object.assign(base,{
+      status:'unverified',
+      accepted:false,
+      reason:'Project details could not be found.'
+    });
+  }
+
+  const isPDF=ext==='pdf';
+  const isImage=['jpg','jpeg','png'].includes(ext);
+
+  if(isPDF && fileDataUrl.length>10*1024*1024){
+    return Object.assign(base,{
+      status:'unverified',
+      accepted:false,
+      reason:'PDF is too large. Please upload a smaller PDF.'
+    });
+  }
+
+  if(isImage && fileDataUrl.length>8*1024*1024){
+    return Object.assign(base,{
+      status:'unverified',
+      accepted:false,
+      reason:'Image is too large. Please upload a smaller image.'
+    });
+  }
+
+  try{
+    const payload={
+      subject: project.subject || 'General',
+      projectTitle:project.title,
+      requirements:project.instructions||'',
+      fileName:fileName
+    };
+
+    if(isPDF){
+      payload.pdfBase64=fileDataUrl;
+    }
+
+    if(isImage){
+      payload.imageBase64=fileDataUrl;
+      payload.imageMimeType=ext==='png'?'image/png':'image/jpeg';
+    }
+
+    const res=await fetch(AI_BACKEND_ENDPOINT,{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'apikey':'sb_publishable_m-kzpQNUalPKmdfXuIaCmg_qnj80BzX'
+      },
+      body:JSON.stringify(payload)
+    });
+
+    const data=await res.json();
+
+    if(!res.ok||!data.success){
+      throw new Error(data.error||'Backend request failed');
+    }
+
+    const report=data.report||{};
+    const decision=report.decision;
+
+    if(!['ACCEPT','REJECT','UNVERIFIED'].includes(decision)){
+      throw new Error('AI returned an invalid verification decision.');
+    }
+
+    const result=Object.assign(base,{
+      status:decision==='UNVERIFIED'?'unverified':'verified',
+      decision:decision,
+      accepted:decision==='ACCEPT',
+      extractedChars:0,
+      completed:report.completed||[],
+      missing:report.missing||[],
+      errors:[
+        ...(report.issues||[]),
+        ...(report.incomplete||[])
+      ],
+      suggestions:report.suggestions||[],
+      summary:report.summary||'',
+      overallAssessment:report.overallAssessment||'',
+      limitations:report.limitations||[]
+    });
+
+    if(decision==='UNVERIFIED'){
+      result.reason=
+        report.overallAssessment||
+        report.summary||
+        'AI could not confidently verify this submission.';
+    }
+
+    return result;
+
+  }catch(e){
+    return Object.assign(base,{
+      status:'unverified',
+      accepted:false,
+      reason:'AI backend request failed: '+e.message
+    });
+  }
+}
+
+
+window.viewSubmissionFile = async function(subId) {
+    const sub = currentDB.submissions.find(s => s.id === subId);
+    if (!sub) return alert('Submission not found.');
+
+    const fileName = sub.fileName || 'file';
+    let fileUrl;
+
+    // Open immediately so the browser does not block the preview.
+    const w = window.open('', '_blank');
+    if (!w) return alert('Please allow popups.');
+
+    try {
+        if (sub.storagePath) {
+            const { data, error } = await supabaseClient
+                .storage
+                .from('project-files')
+                .download(sub.storagePath);
+
+            if (error) throw error;
+            fileUrl = URL.createObjectURL(data);
+        } else {
+            // Support older submissions saved only in IndexedDB.
+            fileUrl = await idbGetFile(subId);
+            if (!fileUrl) throw new Error('File not available.');
+        }
+
+        const ext = fileName.split('.').pop().toLowerCase();
+        const previewable = [
+            'pdf', 'jpg', 'jpeg', 'png', 'gif', 'txt', 'html', 'htm'
+        ].includes(ext);
+
+        if (!previewable) {
+            w.close();
+
+            if (confirm(`Cannot preview .${ext}. Download instead?`)) {
+                const a = document.createElement('a');
+                a.href = fileUrl;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+            return;
+        }
+
+        w.document.title = fileName;
+
+        const toolbar = w.document.createElement('div');
+        toolbar.textContent = fileName;
+        toolbar.style.cssText =
+            'background:#0b1e33;color:white;padding:12px;font-family:Arial;';
+
+        const downloadLink = w.document.createElement('a');
+        downloadLink.textContent = 'Download file';
+        downloadLink.href = fileUrl;
+        downloadLink.download = fileName;
+        downloadLink.style.cssText =
+            'color:white;margin-left:20px;';
+
+        toolbar.appendChild(downloadLink);
+
+        const frame = w.document.createElement('iframe');
+        frame.src = fileUrl;
+        frame.style.cssText =
+            'width:100%;height:calc(100vh - 45px);border:0;';
+
+        w.document.body.style.margin = '0';
+        w.document.body.appendChild(toolbar);
+        w.document.body.appendChild(frame);
+
+    } catch (error) {
+        w.close();
+        alert('Unable to open file: ' + error.message);
+    }
+};
+
+window.downloadSubmissionFile = async function(subId) {
+    const sub = currentDB.submissions.find(s => s.id === subId);
+    if (!sub) return alert('Submission not found.');
+
+    try {
+        let fileUrl;
+
+        if (sub.storagePath) {
+            const { data, error } = await supabaseClient
+                .storage
+                .from('project-files')
+                .download(sub.storagePath);
+
+            if (error) throw error;
+            fileUrl = URL.createObjectURL(data);
+        } else {
+            // Support older submissions saved only in IndexedDB.
+            fileUrl = await idbGetFile(subId);
+            if (!fileUrl) throw new Error('File not available.');
+        }
+
+        const a = document.createElement('a');
+        a.href = fileUrl;
+        a.download = sub.fileName || 'file';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+    } catch (error) {
+        alert('Unable to download file: ' + error.message);
+    }
+};
+
+
+/* ============================================================
+   AUTHENTICATION
+   ============================================================ */
+
+async function login(role, cred) {
+  let loginId;
+  let password;
+
+  if (role === 'admin') {
+    if ((cred.name || '').trim().toLowerCase() !== 'admin') {
+      return { success: false, error: 'Invalid Admin name.' };
+    }
+
+    loginId = 'admin';
+    password = cred.password;
+  } else {
+    loginId = (cred.id || '').trim().toUpperCase();
+    password = cred.pin || '';
+
+    if (!loginId || !password) {
+      return { success: false, error: 'Enter your ID and PIN.' };
+    }
+  }
+
+  const email = role === 'admin'
+    ? 'admin@accounts.example.com'
+    : `${loginId.toLowerCase()}@accounts.example.com`;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error || !data.user) {
+    return { success: false, error: 'Invalid ID or PIN.' };
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from('profiles')
+    .select('id, login_id, full_name, role, active, class_id')
+    .eq('id', data.user.id)
+    .single();
+
+  if (profileError || !profile || profile.role !== role) {
+  console.error('Profile verification details:', {
+    profileError,
+    profile,
+    expectedRole: role,
+    authUserId: data.user.id
+  });
+
+  const message = profileError
+    ? profileError.message
+    : !profile
+      ? 'Profile record not found.'
+      : `Role mismatch. Expected: ${role}, Found: ${profile.role}`;
+
+  await supabaseClient.auth.signOut();
+  return { success: false, error: message };
+}
+
+  if (profile.active === false) {
+    await supabaseClient.auth.signOut();
+    return { success: false, error: 'Account deactivated. Contact Admin.' };
+  }
+
+  const user = {
+    id: profile.login_id,
+    authUserId: profile.id,
+    name: profile.full_name,
+    role: profile.role,
+    active: profile.active,
+    classId: profile.class_id,
+    classes: []
+  };
+
+  // Load student's class details
+  if (role === 'student' && profile.class_id) {
+    const { data: cls } = await supabaseClient
+      .from('classes')
+      .select('grade, section')
+      .eq('id', profile.class_id)
+      .maybeSingle();
+
+    if (cls) {
+      user.class = cls.grade;
+      user.section = cls.section || '';
+    }
+  }
+
+  // Load teacher's assigned classes
+  if (role === 'teacher') {
+    const { data: assignments, error: assignmentError } =
+      await supabaseClient
+        .from('teacher_assignments')
+        .select('class_id, subject')
+        .eq('teacher_id', profile.id);
+
+    if (assignmentError) {
+      throw new Error(
+        'Could not load teacher assignments: ' + assignmentError.message
+      );
+    }
+
+    if (!assignments || assignments.length === 0) {
+      throw new Error('No teacher assignments found for this account.');
+    }
+
+    const classIds = [...new Set(assignments.map(a => a.class_id))];
+
+    const { data: classRows, error: classError } =
+      await supabaseClient
+        .from('classes')
+        .select('id, grade, section')
+        .in('id', classIds);
+
+    if (classError) {
+      throw new Error(
+        'Could not load assigned classes: ' + classError.message
+      );
+    }
+
+    user.classes = (classRows || []).map(c => ({
+      class: c.grade,
+      section: c.section || ''
+    }));
+
+    user.subjects = [...new Set(assignments.map(a => a.subject))];
+    user.subject = user.subjects.join(', ');
+}
+
+  applyCorrectionDeadlines();
+  applyEmergencyRequestDeadlines();
+
+  return { success: true, user };
+}
+async function logout() {
+  await supabaseClient.auth.signOut();
+  currentUser = null;
+  render();
+}
+function render(){applyCorrectionDeadlines();applyEmergencyRequestDeadlines();currentDB=loadDB();const app=document.getElementById('app');if(!currentUser){app.innerHTML=renderLogin();attachLoginEvents()}else{if(currentUser.role==='student')checkDeadlineReminders();app.innerHTML=renderDashboard();attachDashboardEvents()}}
+
+function renderLogin() {
+    return `<div class="login-container">
+        <div class="login-card">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <h1 style="font-size:1.8rem;font-weight:700;color:#0b1e33;">
+                    📚 Student Reminder
+                </h1>
+                <p style="color:#64748b;margin-top:.3rem;">
+                    Sign in to your dashboard
+                </p>
+            </div>
+
+            <div class="login-tabs">
+                <div class="login-tab active" data-role="student">Student</div>
+                <div class="login-tab" data-role="teacher">Teacher</div>
+                <div class="login-tab" data-role="admin">Admin</div>
+            </div>
+
+            <form id="loginForm">
+                <div id="loginFields"></div>
+                <div id="loginError" class="error-msg"></div>
+
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%;justify-content:center;margin-top:1rem;">
+                    Sign In
+                </button>
+            </form>
+
+            <div id="registrationOption" style="text-align:center;margin-top:15px;">
+                <button type="button" id="showRegistration"
+                    class="btn btn-outline">
+                    First Time? Activate Your Account
+                </button>
+            </div>
+
+            <p style="text-align:center;margin-top:1.5rem;font-size:.8rem;color:#94a3b8;">
+                Prototype only — local storage, not secure for production.
+            </p>
+        </div>
+    </div>`;
+}
+
+function renderLoginFields(role) {
+    const c = document.getElementById('loginFields');
+    if (!c) return;
+
+    if (role === 'student') {
+        c.innerHTML = `
+            <div class="form-group">
+                <label>Student ID</label>
+                <input type="text" id="loginId" class="form-control"
+                    placeholder="e.g. STU1001" required>
+            </div>
+            <div class="form-group">
+                <label>PIN</label>
+                <input type="password" id="loginPin" class="form-control"
+                    placeholder="Enter your PIN" required>
+            </div>`;
+    } else if (role === 'teacher') {
+        c.innerHTML = `
+            <div class="form-group">
+                <label>Teacher ID</label>
+                <input type="text" id="loginId" class="form-control"
+                    placeholder="e.g. TCH1001" required>
+            </div>
+            <div class="form-group">
+                <label>PIN</label>
+                <input type="password" id="loginPin" class="form-control"
+                    placeholder="Enter your PIN" required>
+            </div>`;
+    } else {
+        c.innerHTML = `
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="loginName" class="form-control"
+                    placeholder="Admin" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" class="form-control"
+                    placeholder="••••••••" required>
+            </div>
+            <p class="text-muted" style="font-size:.8rem;">
+                Default: Anu@deep#10
+            </p>`;
+    }
+}
+
+function renderRegistrationFields(role) {
+    const c = document.getElementById('loginFields');
+
+    c.innerHTML = `
+        <div class="form-group">
+            <label>${role === 'student' ? 'Student ID' : 'Teacher ID'}</label>
+            <input type="text" id="activationId"
+                class="form-control"
+                placeholder="${role === 'student' ? 'STU1001' : 'TCH1001'}"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>One-Time Activation Code</label>
+            <input type="text" id="activationCode"
+                class="form-control"
+                placeholder="Enter your activation code"
+                required>
+        </div>
+
+        <div class="form-group">
+            <label>Create PIN (6–12 digits)</label>
+            <input type="password" id="activationPin"
+                class="form-control"
+                placeholder="Create your PIN"
+                pattern="[0-9]{6,12}"
+                minlength="6"
+                maxlength="12"
+                required>
+        </div>
+    `;
+}
+
+function attachLoginEvents() {
+    const tabs = document.querySelectorAll('.login-tab');
+    const registrationButton = document.getElementById('showRegistration');
+    const submitButton = document.querySelector(
+        '#loginForm button[type="submit"]'
+    );
+
+    let registrationMode = false;
+
+    renderLoginFields('student');
+
+    tabs.forEach(t => {
+        t.addEventListener('click', () => {
+            tabs.forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+
+            registrationMode = false;
+
+            renderLoginFields(t.dataset.role);
+
+            registrationButton.style.display =
+                t.dataset.role === 'admin' ? 'none' : 'inline-block';
+
+            registrationButton.textContent =
+                'First Time? Activate Your Account';
+
+            submitButton.textContent = 'Sign In';
+
+            document.getElementById('loginError').textContent = '';
+        });
+    });
+
+    registrationButton.addEventListener('click', () => {
+        const role = document.querySelector(
+            '.login-tab.active'
+        ).dataset.role;
+
+        if (role === 'admin') return;
+
+        registrationMode = !registrationMode;
+
+        if (registrationMode) {
+            renderRegistrationFields(role);
+            registrationButton.textContent = 'Back to Sign In';
+            submitButton.textContent = 'Activate Account';
+        } else {
+            renderLoginFields(role);
+            registrationButton.textContent =
+                'First Time? Activate Your Account';
+            submitButton.textContent = 'Sign In';
+        }
+
+        document.getElementById('loginError').textContent = '';
+    });
+
+    document.getElementById('loginForm').addEventListener(
+        'submit',
+        async e => {
+            e.preventDefault();
+
+            const role = document.querySelector(
+                '.login-tab.active'
+            ).dataset.role;
+
+            const err = document.getElementById('loginError');
+
+            submitButton.disabled = true;
+            submitButton.textContent = registrationMode
+                ? 'Activating...'
+                : 'Signing in...';
+
+            err.textContent = '';
+            err.style.display = 'none';
+
+            try {
+                // FIRST-TIME REGISTRATION
+                if (registrationMode) {
+                    const loginId = document.getElementById(
+                        'activationId'
+                    ).value.trim().toUpperCase();
+
+                    const activationCode = document.getElementById(
+                        'activationCode'
+                    ).value.trim();
+
+                    const pin = document.getElementById(
+                        'activationPin'
+                    ).value;
+
+                    if (!loginId || !activationCode || !pin) {
+                        throw new Error('Please fill in all fields.');
+                    }
+
+                    if (!/^\d{6,12}$/.test(pin)) {
+                        throw new Error(
+                            'PIN must contain 6 to 12 digits.'
+                        );
+                    }
+
+                    const expectedPrefix =
+                        role === 'student' ? 'STU' : 'TCH';
+
+                    if (!loginId.startsWith(expectedPrefix)) {
+                        throw new Error(
+                            'Please enter a valid ' +
+                            (role === 'student' ? 'Student' : 'Teacher') +
+                            ' ID.'
+                        );
+                    }
+
+                    const { data, error } =
+                        await supabaseClient.functions.invoke(
+                            'activate-account',
+                            {
+                                body: {
+                                    login_id: loginId,
+                                    activation_code: activationCode,
+                                    pin: pin
+                                }
+                            }
+                        );
+
+                    if (error) {
+    let message = 'Account activation failed.';
+
+    if (error.context) {
+        try {
+            const responseText = await error.context.clone().text();
+
+            if (responseText) {
+                try {
+                    const responseData = JSON.parse(responseText);
+
+                    const details =
+                        responseData?.details ??
+                        responseData?.error ??
+                        responseData?.message;
+
+                    if (typeof details === 'string') {
+                        message = details;
+                    } else if (details !== undefined && details !== null) {
+                        message = JSON.stringify(details, null, 2);
+                    } else {
+                        message = responseText;
+                    }
+                } catch (_) {
+                    message = responseText;
+                }
+            }
+        } catch (_) {}
+    }
+
+    if (message === 'Account activation failed.') {
+        const originalMessage = error.message;
+
+        if (typeof originalMessage === 'string') {
+            message = originalMessage;
+        } else if (
+            originalMessage &&
+            typeof originalMessage === 'object'
+        ) {
+            message = JSON.stringify(originalMessage, null, 2);
+        }
+    }
+
+    throw new Error(message);
+}
+  
+                   if (!data || !data.success) {
+    const reason =
+        data?.details ??
+        data?.error ??
+        data?.message ??
+        'Account activation failed.';
+
+    throw new Error(
+        typeof reason === 'string'
+            ? reason
+            : JSON.stringify(reason, null, 2)
+    );
+} 
+
+                    registrationMode = false;
+
+                    renderLoginFields(role);
+
+                    registrationButton.textContent =
+                        'First Time? Activate Your Account';
+
+                    alert(
+                        'Account activated successfully! ' +
+                        'You can now sign in using your ID and PIN.'
+                    );
+
+                    return;
+                }
+
+                // NORMAL SIGN-IN
+                const cred = {};
+
+                if (role === 'student' || role === 'teacher') {
+                    cred.id = document.getElementById('loginId').value;
+                    cred.pin = document.getElementById('loginPin').value;
+                } else {
+                    cred.name = document.getElementById('loginName').value;
+                    cred.password = document.getElementById(
+                        'loginPassword'
+                    ).value;
+                }
+
+                const r = await login(role, cred);
+
+                if (!r.success) {
+                    throw new Error(r.error);
+                }
+
+                currentUser = r.user;
+                currentDB = loadDB();
+
+                await loadSupabaseNotices();
+                await loadSupabaseProjects();
+                if (currentUser.role === 'teacher') {
+    await loadSupabaseTeacherData();
+}
+                err.style.display = 'none';
+                render();
+
+            } catch (error) {
+                let errorMessage = 'Operation failed. Please try again.';
+
+if (error) {
+    if (typeof error === 'string') {
+        errorMessage = error;
+    } else if (error.message && typeof error.message === 'string') {
+        errorMessage = error.message;
+    } else {
+        try {
+            errorMessage = JSON.stringify(error, null, 2);
+        } catch (_) {
+            errorMessage = String(error);
+        }
+    }
+}
+
+err.textContent = errorMessage;
+
+                err.style.display = 'block';
+
+            } finally {
+                submitButton.disabled = false;
+
+                submitButton.textContent = registrationMode
+                    ? 'Activate Account'
+                    : 'Sign In';
+            }
+        }
+    );
+
+    registrationButton.style.display = 'inline-block';
+}
+
+function renderDashboard(){const role=currentUser.role;let sb='',ct='',title='';if(role==='student'){title='Student Dashboard';sb=renderStudentSidebar();ct=renderStudentContent()}else if(role==='teacher'){title='Teacher Dashboard';sb=renderTeacherSidebar();ct=renderTeacherContent()}else{title='Admin Dashboard';sb=renderAdminSidebar();ct=renderAdminContent()}const nm=role==='admin'?currentUser.name:`${currentUser.name} (${currentUser.id})`;return`<div class="app"><aside class="sidebar"><div class="sidebar-brand"><i class="fas fa-graduation-cap"></i><span>Reminder</span></div><nav class="sidebar-nav">${sb}</nav><div class="sidebar-footer">v5.0 · Prototype</div></aside><div class="main"><header class="topbar"><h2>${title}</h2><div class="user-info"><span class="user-badge"><i class="fas fa-user-circle"></i> ${nm}</span><button class="btn-logout" onclick="logout()">Logout</button></div></header><div class="content" id="mainContent">${ct}</div></div></div>`}
+function attachDashboardEvents() {
+    document.querySelectorAll('.nav-item').forEach(n => {
+        n.addEventListener('click', () => {
+            const s = n.dataset.section;
+
+            if (currentUser.role === 'student') {
+                studentActiveSection = s;
+            } else if (currentUser.role === 'teacher') {
+                teacherActiveSection = s;
+            } else {
+                adminActiveSection = s;
+            }
+
+            render();
+        });
+    });
+
+    if (
+        currentUser.role === 'admin' &&
+        (adminActiveSection === 'students' ||
+         adminActiveSection === 'teachers')
+    ) {
+        adminLoadActivationCodes(adminActiveSection === 'students'
+            ? 'student'
+            : 'teacher');
+    }
+}
+
+/* ============================================================
+   STUDENT MODULE
+   ============================================================ */
+let studentActiveSection='projects';
+function renderStudentSidebar(){const unread=getUnreadReminderCount(currentUser.id);const cc=currentDB.corrections.filter(c=>c.studentId===currentUser.id&&c.status==='pending').length;const ec=currentDB.emergencyRequests.filter(c=>c.studentId===currentUser.id&&c.status==='pending').length;const items=[{id:'projects',icon:'fa-diagram-project',label:'Projects'+(ec>0?` (${ec})`:'')},{id:'corrections',icon:'fa-rotate-left',label:'Corrections'+(cc>0?` (${cc})`:'')},{id:'performance',icon:'fa-chart-line',label:'Performance'},{id:'notifications',icon:'fa-bell',label:'Notifications'+(unread>0?` (${unread})`:'')},{id:'notices',icon:'fa-bullhorn',label:'Notices'},{id:'profile',icon:'fa-user-cog',label:'My Profile'}];return items.map(i=>`<div class="nav-item ${studentActiveSection===i.id?'active':''}" data-section="${i.id}"><i class="fas ${i.icon}"></i><span>${i.label}</span></div>`).join('')}
+function renderStudentContent(){const rem=getStudentReminders(currentUser.id);switch(studentActiveSection){case'projects':return renderReminderBanner(rem)+renderStudentProjects();case'corrections':return renderStudentCorrections();case'performance':return renderStudentPerformance();case'notifications':return renderStudentNotifications();case'notices':return renderStudentNotices();case'profile':return renderStudentProfile();default:return renderStudentProjects()}}
+function renderReminderBanner(rem){const un=rem.filter(r=>!r.read);if(!un.length)return'';const items=un.map(r=>{const d=r.daysRemaining<0?`overdue by ${Math.abs(r.daysRemaining)} day(s)`:r.daysRemaining===0?'due today':`${r.daysRemaining} day(s) left`;return`<li><i class="fas fa-diagram-project"></i><span><strong>${r.title}</strong> — ${r.subject}<span class="reminder-badge">Project</span><br><span style="font-size:.82rem;">Due: ${formatDate(r.dueDate)} · <strong>${d}</strong></span></span></li>`}).join('');return`<div class="reminder-banner"><div class="reminder-banner-icon"><i class="fas fa-bell"></i></div><div class="reminder-banner-content"><h4>⏰ Upcoming Deadlines</h4><p>You have ${un.length} unread pending project(s):</p><ul class="reminder-list">${items}</ul></div></div>`}
+
+function renderStudentProjects(){setTimeout(()=>autoMarkRemindersRead(currentUser.id),100);const sid=currentUser.id;const list=currentDB.projects.filter(p=>p.class===currentUser.class&&(p.section===currentUser.section||!p.section));const subs=currentDB.submissions.filter(s=>s.studentId===sid);let rows='';if(!list.length)rows=`<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i><br>No projects assigned yet.</td></tr>`;else list.forEach(p=>{const sub=subs.find(s=>s.assignmentId===p.id);const corr=getCorrection(sid,p.id);const em=getEmergencyRequest(sid,p.id);const canReq=canSubmitEmergencyRequest(sid,p.id);let status,sc;if(corr&&corr.status==='missed'){status='Deadline Missed — 0 Marks';sc='status-not-submitted'}else if(corr&&corr.status==='pending'){status='Correction Requested';sc='status-pending'}else if(corr&&corr.status==='resubmitted'){status='Resubmitted — Awaiting Marks';sc='status-submitted'}else if(sub){if(sub.marks!==null&&sub.marks!==undefined){status='Graded';sc='status-graded'}else{status='Submitted';sc='status-submitted'}}else{status='Pending';sc='status-not-submitted'}const marks=(sub&&sub.marks!==null&&sub.marks!==undefined)?sub.marks:'—';const desc=p.instructions?`<div class="assignment-desc">${p.instructions}</div>`:'';const att=p.attachmentName?`<span class="attachment-badge"><i class="fas fa-paperclip"></i> ${p.attachmentName}</span>`:'';const hasRem=currentDB.reminders.some(r=>r.reminderKey===`${sid}_project_${p.id}`);
+let fh='';if(sub)fh+=`<div class="file-history-item"><span class="file-history-label">Original:</span> <a class="file-link" onclick="viewSubmissionFile('${sub.id}')">${sub.fileName||'file'}</a></div>`;if(corr&&corr.resubmissionId)fh+=`<div class="file-history-item"><span class="file-history-label">Corrected:</span> <a class="file-link" onclick="viewSubmissionFile('${corr.resubmissionId}')">${corr.resubmissionFileName||'file'}</a></div>`;
+let corrH='';if(corr){const cc=corr.status==='missed'?'correction-missed':corr.status==='resubmitted'?'correction-resubmitted':'';const sb=corr.status==='missed'?'correction-status-missed':corr.status==='resubmitted'?'correction-status-resubmitted':'correction-status-pending';const sl=corr.status==='missed'?'Deadline Missed — 0 Marks':corr.status==='resubmitted'?'Resubmitted':'Pending Resubmission';corrH=`<div class="correction-card ${cc}"><div class="correction-header"><h4><i class="fas fa-rotate-left"></i> Correction Request</h4><span class="correction-status-badge ${sb}">${sl}</span></div><div class="correction-message">${corr.message}</div><div class="correction-meta"><span><i class="fas fa-user-tie"></i> ${getUserName(corr.teacherId)}</span><span><i class="fas fa-calendar-alt"></i> Deadline: ${formatDateTime(corr.deadline)}</span></div>${fh?`<div style="margin-top:.5rem;">${fh}</div>`:''}<div class="correction-actions">${corr.status==='pending'?`<button class="btn btn-sm btn-primary" onclick="studentResubmitCorrection('${corr.id}')"><i class="fas fa-upload"></i> Upload Correction</button>`:''}${corr.status==='resubmitted'?`<span class="status-badge status-submitted" style="align-self:center;">✓ Resubmitted ${formatDateTime(corr.resubmittedAt)}</span>`:''}${corr.status==='missed'?`<span class="deadline-missed-badge"><i class="fas fa-exclamation-triangle"></i> Deadline missed — 0 marks</span>`:''}</div></div>`}
+let emH='';if(em){const ec=em.status==='approved'?'emergency-approved':em.status==='rejected'?'emergency-rejected':'';const sb=em.status==='approved'?'emergency-status-approved':em.status==='rejected'?'emergency-status-rejected':em.status==='expired'?'emergency-status-expired':'emergency-status-pending';const sl=em.status==='approved'?'Approved':em.status==='rejected'?'Rejected':em.status==='expired'?'Expired':'Pending Review';emH=`<div class="emergency-card ${ec}"><div class="emergency-header"><h4><i class="fas fa-triangle-exclamation"></i> Emergency Request</h4><span class="emergency-status-badge ${sb}">${sl}</span></div><div class="emergency-message">${em.reason}</div><div class="emergency-meta"><span><i class="fas fa-calendar-alt"></i> Requested: ${formatDateTime(em.createdAt)}</span>${em.revisedDeadline?`<span><i class="fas fa-clock"></i> Revised Deadline: ${formatDateTime(em.revisedDeadline)}</span>`:''}${em.teacherResponse?`<span><i class="fas fa-comment"></i> Teacher: ${em.teacherResponse}</span>`:''}</div></div>`}
+let emAct='';if(canReq)emAct=`<button class="btn btn-sm btn-danger" onclick="studentSubmitEmergencyRequest('${p.id}')" style="margin-left:.3rem;"><i class="fas fa-triangle-exclamation"></i> Emergency Request</button>`;
+// latest AI review
+const ai=currentDB.aiReviews
+  .filter(a=>a.studentId===sid&&a.projectId===p.id)
+  .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt))[0];
+
+let aiH='';
+
+if(ai){
+  const sec=(t,arr)=>
+    arr&&arr.length
+      ?`<div class="ai-section"><strong>${t}</strong><ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul></div>`
+      :'';
+
+  if(ai.status==='verified'&&ai.decision==='ACCEPT'){
+    aiH=`<div class="ai-card">
+      <div class="ai-header">
+        <h4><i class="fas fa-robot"></i> AI Verification</h4>
+        <span class="ai-badge" style="background:#dcfce7;color:#166534;">ACCEPTED</span>
+      </div>
+      <div class="ai-unverified-note">
+        ${ai.overallAssessment||ai.summary||'Your project passed AI verification and was submitted successfully.'}
+      </div>
+      ${sec('✅ Completed',ai.completed)}
+      ${sec('💡 Suggestions',ai.suggestions)}
+      <div class="ai-meta">AI verification completed · AI does not assign marks.</div>
+    </div>`;
+  }
+  else if(ai.status==='verified'&&ai.decision==='REJECT'){
+    aiH=`<div class="ai-card ai-unverified">
+      <div class="ai-header">
+        <h4><i class="fas fa-robot"></i> AI Verification</h4>
+        <span class="ai-badge" style="background:#fee2e2;color:#991b1b;">REJECTED</span>
+      </div>
+      <div class="ai-unverified-note">
+        ${ai.overallAssessment||ai.summary||'Your uploaded project did not pass AI verification. Please correct the issues and upload again.'}
+      </div>
+      ${sec('⚠️ Missing requirements',ai.missing)}
+      ${sec('❌ Errors / incomplete',ai.errors)}
+      ${sec('💡 Suggestions to fix',ai.suggestions)}
+      ${sec('ℹ️ AI limitations',ai.limitations)}
+      <div class="ai-meta">
+  Your project was rejected because it did not meet the school requirements. Please correct the issues mentioned above and upload your project again. If your project is typed, rewrite the entire project by hand and upload clear photographs or a scanned PDF. Your teacher cannot see your project until AI verification is successful.
+</div>
+    </div>`;
+  }
+  
+else{
+    aiH=`<div class="ai-card ai-unverified">
+      <div class="ai-header">
+        <h4><i class="fas fa-robot"></i> AI Verification</h4>
+        <span class="ai-badge" style="background:#e2e8f0;color:#475569;">UNVERIFIED</span>
+      </div>
+
+      <div class="ai-unverified-note">
+        ${ai.reason || ai.overallAssessment || ai.summary || 'AI could not verify this file.'}
+      </div>
+
+      ${sec('⚠️ Missing requirements',ai.missing)}
+      ${sec('❌ Errors / incomplete',ai.errors)}
+      ${sec('💡 Suggestions to fix',ai.suggestions)}
+      ${sec('ℹ️ AI limitations',ai.limitations)}
+
+      <div class="ai-meta">
+  AI verification could not be completed. Your file was not submitted to the teacher. Please try again later. You do not need to change your file.
+</div>
+    </div>`;
+}
+
+}
+rows+=`<tr><td><strong>${p.title}</strong>${hasRem?' <span class="reminder-badge">⏰ Reminder</span>':''}${em?' <span class="emergency-badge">Emergency</span>':''}<br><span class="text-muted">${p.subject}</span>${desc}${att?'<br>'+att:''}${corrH}${emH}${aiH}</td><td>${formatDate(p.dueDate)}</td><td><span class="status-badge ${sc}">${status}</span></td><td><strong>${marks}</strong></td><td>${sub?formatDate(sub.submittedAt):'—'}</td><td class="action-cell">${corr&&corr.status==='pending'?`<span class="text-muted" style="font-size:.78rem;">Correction requested</span>`:corr&&corr.status==='missed'?`<span class="text-muted" style="font-size:.78rem;">Deadline missed</span>`:sub?`<button class="btn btn-sm btn-outline" onclick="studentUploadProject('${p.id}',true)">Replace</button><button class="btn btn-sm btn-danger" onclick="studentDeleteSubmission('${sub.id}')">Delete</button>`:`<button class="btn btn-sm btn-primary" onclick="studentUploadProject('${p.id}')">Upload</button>${emAct}`}</td></tr>`});
+return`<div class="card"><div class="card-header"><h3><i class="fas fa-diagram-project"></i> My Projects</h3></div><div style="overflow-x:auto;"><table><thead><tr><th>Project</th><th>Due</th><th>Status</th><th>Marks</th><th>Submitted</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+
+window.studentSubmitEmergencyRequest=function(pid){const p=getProjectById(pid);if(!p)return alert('Project not found.');if(!canSubmitEmergencyRequest(currentUser.id,pid))return alert('Cannot request emergency extension at this time (allowed from assignment date until one calendar day before deadline).');const reason=prompt(`Emergency Request for "${p.title}"\n\nReason:`,'');if(reason===null||!reason.trim())return;const db=loadDB();db.emergencyRequests.push({id:generateId(),studentId:currentUser.id,assignmentId:pid,reason:reason.trim(),status:'pending',createdAt:new Date().toISOString(),resolvedAt:null,revisedDeadline:null,teacherId:null,teacherResponse:null});saveDB(db);currentDB=db;render();alert('Emergency request submitted.')}
+
+
+
+window.studentUploadProject = function(pid) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.pdf,.jpg,.jpeg,.png';
+
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = async ev => {
+      const data = ev.target.result;
+      const sid = currentUser.id;
+      const authSid = currentUser.authUserId;
+      const subId = generateId();
+
+      try {
+        await idbPutFile(subId, data);
+
+        const rev = await runAIReview(subId, pid, file.name, data);
+
+        rev.studentId = sid;
+        rev.projectId = pid;
+        rev.submissionId = subId;
+
+        const db = loadDB();
+
+        if (
+          rev.status === 'verified' &&
+          rev.accepted === true &&
+          rev.decision === 'ACCEPT'
+        ) {
+          const storagePath = await uploadProjectFileToStorage(
+  authSid,
+  pid,
+  subId,
+  file
+);
+          const submissionData = {
+            id: subId,
+            type: 'project',
+            assignmentId: pid,
+            studentId: sid,
+            fileName: file.name,
+            submittedAt: new Date().toISOString(),
+            updatedAt: null,
+            marks: null,
+            aiReviewed: true,
+            storagePath: storagePath
+          };
+
+          const { error } = await supabaseClient
+            .from('app_submissions')
+            .insert({
+              id: subId,
+              data: submissionData,
+              student_id: authSid,
+              project_id: pid
+            });
+
+          if (error) {
+            throw new Error('Submission save failed: ' + error.message);
+          }
+
+          await saveAIReviewToSupabase(rev, subId);
+
+          const ex = db.submissions.find(
+            s => s.studentId === sid && s.assignmentId === pid
+          );
+
+          if (ex) {
+            const oldFileId = ex.id;
+            Object.assign(ex, submissionData);
+
+            if (oldFileId && oldFileId !== subId) {
+              await idbDeleteFile(oldFileId);
+            }
+          } else {
+            db.submissions.push(submissionData);
+          }
+
+          db.reminders = db.reminders.filter(
+            r => !(r.studentId === sid && r.assignmentId === pid)
+          );
+
+        } else {
+          await saveAIReviewToSupabase(rev, null);
+          await idbDeleteFile(subId);
+        }
+
+        db.aiReviews.push(rev);
+        saveDB(db);
+        currentDB = db;
+        render();
+
+      } catch (err) {
+        try {
+          await idbDeleteFile(subId);
+        } catch (_) {}
+
+        console.error('AI review failed', err);
+
+        const db = loadDB();
+
+        db.aiReviews.push({
+          id: generateId(),
+          submissionId: subId,
+          projectId: pid,
+          studentId: sid,
+          createdAt: new Date().toISOString(),
+          status: 'unverified',
+          accepted: false,
+          reason: 'AI verification failed: ' + err.message
+        });
+
+        saveDB(db);
+        currentDB = db;
+        render();
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  input.click();
+};
+
+
+window.studentResubmitCorrection = function(cid) {
+  const corr = currentDB.corrections.find(c => c.id === cid);
+
+  if (!corr || corr.studentId !== currentUser.id) {
+    return alert('Correction not found.');
+  }
+
+  if (corr.status !== 'pending') {
+    return alert('No longer active.');
+  }
+
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.pdf,.jpg,.jpeg,.png';
+
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = async ev => {
+      const data = ev.target.result;
+      const sid = currentUser.id;
+      const authSid = currentUser.authUserId;
+      const subId = generateId();
+
+      try {
+        await idbPutFile(subId, data);
+
+        const rev = await runAIReview(
+          subId,
+          corr.assignmentId,
+          file.name,
+          data
+        );
+
+        rev.studentId = sid;
+        rev.projectId = corr.assignmentId;
+        rev.submissionId = subId;
+
+        const db = loadDB();
+        const c = db.corrections.find(x => x.id === cid);
+
+        if (!c || c.status !== 'pending') {
+          await idbDeleteFile(subId);
+          return alert('This correction request is no longer active.');
+        }
+
+        db.aiReviews.push(rev);
+
+        // Only accepted files become teacher submissions
+        if (
+          rev.status === 'verified' &&
+          rev.decision === 'ACCEPT' &&
+          rev.accepted === true
+        ) {
+          const storagePath = await uploadProjectFileToStorage(
+    authSid,
+    c.assignmentId,
+    subId,
+    file
+  );
+          const submissionData = {
+          id: subId,
+    type: 'project',
+    assignmentId: c.assignmentId,
+    studentId: sid,
+    fileName: file.name,
+    submittedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    marks: null,
+    aiReviewed: true,
+    storagePath: storagePath
+};
+
+          const { error: submissionError } = await supabaseClient
+            .from('app_submissions')
+            .insert({
+              id: subId,
+              data: submissionData,
+              student_id: authSid,
+              project_id: c.assignmentId
+            });
+
+          if (submissionError) {
+            throw new Error(
+              'Submission save failed: ' + submissionError.message
+            );
+          }
+
+          // Save AI report only after its submission row exists
+          await saveAIReviewToSupabase(rev, subId);
+
+          const existing = db.submissions.find(
+            s => s.studentId === sid &&
+                 s.assignmentId === c.assignmentId
+          );
+
+          let oldFileId = null;
+
+          if (existing) {
+            oldFileId = existing.id;
+
+            existing.id = subId;
+            existing.fileName = file.name;
+            existing.submittedAt = submissionData.submittedAt;
+            existing.updatedAt = submissionData.updatedAt;
+            existing.aiReviewed = true;
+            existing.marks = null;
+
+            delete existing.gradedAt;
+            delete existing.gradedBy;
+            delete existing.resubmissionId;
+            delete existing.resubmissionFileName;
+            delete existing.resubmittedAt;
+          } else {
+            db.submissions.push(submissionData);
+          }
+
+          c.status = 'resubmitted';
+          c.resubmissionId = subId;
+          c.resubmissionFileName = file.name;
+          c.resubmittedAt = new Date().toISOString();
+          c.resolvedAt = new Date().toISOString();
+
+          db.reminders = db.reminders.filter(
+            r => !(r.studentId === sid &&
+                   r.assignmentId === c.assignmentId)
+          );
+
+          saveDB(db);
+          currentDB = db;
+          render();
+
+          if (oldFileId && oldFileId !== subId) {
+            await idbDeleteFile(oldFileId);
+          }
+
+          alert(
+            'AI verification successful! Your corrected project has been submitted.'
+          );
+
+        } else {
+          // Rejected/unverified reports have no submission link.
+          // They remain visible to the student, not the teacher.
+          await saveAIReviewToSupabase(rev, null);
+
+          await idbDeleteFile(subId);
+
+          saveDB(db);
+          currentDB = db;
+          render();
+
+          if (rev.decision === 'REJECT') {
+            const reasons = [
+              ...(rev.missing || []),
+              ...(rev.errors || []),
+              ...(rev.limitations || []),
+              ...(rev.suggestions || [])
+            ];
+
+            alert(
+              'AI verification rejected this corrected file. ' +
+              'Please correct the issues and upload again.\n\n' +
+              (reasons.length
+                ? reasons.join('\n')
+                : (rev.overallAssessment || 'Please review your project.'))
+            );
+          } else {
+            alert(
+              'AI could not verify this corrected file. ' +
+              'Please upload a clearer handwritten PDF or image and try again.'
+            );
+          }
+        }
+
+      } catch (err) {
+        console.error('Correction AI verification error:', err);
+
+        try {
+          await idbDeleteFile(subId);
+        } catch (deleteError) {
+          console.error('Temporary file cleanup error:', deleteError);
+        }
+
+        alert(
+          'Correction verification failed: ' + err.message +
+          '\nYour correction request is still pending.'
+        );
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  input.click();
+};
+window.studentDeleteSubmission=async function(sid){if(!confirm('Delete this submission?'))return;const db=loadDB();const s=db.submissions.find(x=>x.id===sid);if(s&&s.studentId===currentUser.id){await idbDeleteFile(sid);db.submissions=db.submissions.filter(x=>x.id!==sid);saveDB(db);currentDB=db;render()}else alert('You can only delete your own.')}
+
+function renderStudentCorrections(){const cs=getStudentCorrections(currentUser.id);let list='';if(!cs.length)list=`<div class="empty-state"><i class="fas fa-check-circle"></i><br>No correction requests.</div>`;else cs.forEach(c=>{const p=getProjectById(c.assignmentId);const cc=c.status==='missed'?'correction-missed':c.status==='resubmitted'?'correction-resubmitted':'';const sb=c.status==='missed'?'correction-status-missed':c.status==='resubmitted'?'correction-status-resubmitted':'correction-status-pending';const sl=c.status==='missed'?'Deadline Missed — 0 Marks':c.status==='resubmitted'?'Resubmitted':'Pending Resubmission';list+=`<div class="correction-card ${cc}" style="margin-bottom:1rem;"><div class="correction-header"><h4><i class="fas fa-diagram-project"></i> ${p?p.title:'Project'} <span class="text-muted" style="font-weight:400;font-size:.82rem;">(${p?p.subject:'—'})</span></h4><span class="correction-status-badge ${sb}">${sl}</span></div><div class="correction-message">${c.message}</div><div class="correction-meta"><span><i class="fas fa-user-tie"></i> ${getUserName(c.teacherId)}</span><span><i class="fas fa-calendar-alt"></i> Deadline: ${formatDateTime(c.deadline)}</span></div><div class="correction-actions">${c.status==='pending'?`<button class="btn btn-sm btn-primary" onclick="studentResubmitCorrection('${c.id}')"><i class="fas fa-upload"></i> Upload Correction</button>`:''}${c.status==='resubmitted'?`<span class="status-badge status-submitted" style="align-self:center;">✓ Resubmitted ${formatDateTime(c.resubmittedAt)}</span>`:''}${c.status==='missed'?`<span class="deadline-missed-badge"><i class="fas fa-exclamation-triangle"></i> Deadline missed</span>`:''}</div></div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-rotate-left"></i> Correction Requests</h3></div>${list}</div>`}
+
+function renderStudentPerformance(){const sid=currentUser.id;const projs=currentDB.projects.filter(p=>p.class===currentUser.class&&(p.section===currentUser.section||!p.section));const subs=currentDB.submissions.filter(s=>s.studentId===sid);const graded=subs.filter(s=>s.marks!==null&&s.marks!==undefined);const avg=graded.length?(graded.reduce((a,b)=>a+b.marks,0)/graded.length).toFixed(1):'—';const cs=getStudentCorrections(sid);const pend=cs.filter(c=>c.status==='pending').length;const miss=cs.filter(c=>c.status==='missed').length;const em=currentDB.emergencyRequests.filter(r=>r.studentId===sid);const pe=em.filter(r=>r.status==='pending').length;let pr='';if(!graded.length)pr=`<tr><td colspan="5" class="empty-state" style="padding:1rem;"><i class="fas fa-chart-simple"></i><br>No graded projects yet.</td></tr>`;else graded.forEach(s=>{const p=getProjectById(s.assignmentId);const c=getCorrection(sid,s.assignmentId);const isMiss=c&&c.status==='missed';pr+=`<tr><td>${p?p.title:'Project'}</td><td>${p?p.subject:'—'}</td><td><strong>${isMiss?'0 <span class="deadline-missed-badge"><i class="fas fa-exclamation-triangle"></i> Missed</span>':s.marks}</strong></td><td>${formatDate(s.submittedAt)}</td><td>${isMiss?'Deadline Missed':'Graded'}</td></tr>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-chart-line"></i> My Performance</h3></div><div class="performance-summary"><div class="stat-card"><div class="stat-value">${avg}</div><div class="stat-label">Project Average</div></div><div class="stat-card"><div class="stat-value">${subs.length}</div><div class="stat-label">Submitted</div></div><div class="stat-card"><div class="stat-value">${projs.length-subs.length}</div><div class="stat-label">Pending</div></div><div class="stat-card" style="border-color:#fde68a;background:#fffbeb;"><div class="stat-value" style="color:#92400e;">${pend}</div><div class="stat-label">Pending Corrections</div></div><div class="stat-card" style="border-color:#fecaca;background:#fef2f2;"><div class="stat-value" style="color:#991b1b;">${miss}</div><div class="stat-label">Missed Deadlines</div></div><div class="stat-card" style="border-color:#fecaca;background:#fef2f2;"><div class="stat-value" style="color:#991b1b;">${pe}</div><div class="stat-label">Pending Emergencies</div></div></div><h4 style="margin-bottom:.8rem;font-weight:600;">Project Marks Detail</h4><div style="overflow-x:auto;"><table><thead><tr><th>Project</th><th>Subject</th><th>Marks</th><th>Submitted</th><th>Status</th></tr></thead><tbody>${pr}</tbody></table></div></div>`}
+
+function renderStudentNotifications(){const rs=getStudentReminders(currentUser.id);const un=rs.filter(r=>!r.read).length;let list='';if(!rs.length)list=`<div class="empty-state"><i class="fas fa-bell-slash"></i><br>No reminders.</div>`;else list=rs.map(r=>{const d=r.daysRemaining<0?`overdue by ${Math.abs(r.daysRemaining)} day(s)`:r.daysRemaining===0?'due today':`${r.daysRemaining} day(s) left`;return`<div class="reminder-notice-item ${r.read?'read':'unread'}"><i class="fas fa-bell"></i><div class="reminder-notice-body"><h4>⏰ ${r.title}</h4><p>${r.message}</p><div class="reminder-notice-meta"><strong>Project</strong> · ${r.subject} · Due: ${formatDate(r.dueDate)} · ${d}</div></div><button class="reminder-status-toggle" onclick="markReminderRead('${r.id}')">${r.read?'Mark Unread':'Mark Read'}</button></div>`}).join('');return`<div class="card"><div class="card-header"><h3><i class="fas fa-bell"></i> Notifications ${un>0?`<span class="reminder-count-badge">${un} unread</span>`:''}</h3>${un>0?`<button class="btn btn-sm btn-outline" onclick="markAllRemindersRead()">Mark all read</button>`:''}</div>${list}</div>`}
+
+function renderStudentNotices(){const ns=currentDB.notices.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let list='';if(!ns.length)list=`<div class="empty-state"><i class="fas fa-bullhorn"></i><br>No notices.</div>`;else ns.forEach(n=>{list+=`<div class="notice-item"><div class="notice-content"><h4>${n.title}</h4><p>${n.content}</p><div class="notice-meta">${formatDate(n.createdAt)} · ${n.author}</div></div></div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-bullhorn"></i> Notices</h3></div>${list}</div>`}
+
+function renderStudentProfile(){return`<div class="card"><div class="card-header"><h3><i class="fas fa-user-cog"></i> My Profile</h3></div><div style="max-width:500px;"><div class="form-group"><label>Student ID</label><input class="form-control" value="${currentUser.id}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Name</label><input class="form-control" value="${currentUser.name}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Class & Section</label><input class="form-control" value="${currentUser.class}${currentUser.section?' - '+currentUser.section:''}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Roll Number</label><input class="form-control" value="${currentUser.roll||'—'}" disabled style="background:#f1f5f9;"></div><hr style="margin:1.5rem 0;border:none;border-top:1px solid #e2e8f0;"><h4 style="margin-bottom:1rem;">Change PIN</h4><div class="form-group"><label>Current PIN</label><input type="password" id="curPin" class="form-control"></div><div class="form-group"><label>New PIN</label><input type="password" id="newPin" class="form-control"></div><div class="form-group"><label>Confirm New PIN</label><input type="password" id="confPin" class="form-control"></div><button class="btn btn-primary" onclick="changePin()">Update PIN</button><div id="pinMsg" style="margin-top:.5rem;font-size:.85rem;"></div></div></div>`}
+window.changePin=function(){const c=document.getElementById('curPin').value,n=document.getElementById('newPin').value,f=document.getElementById('confPin').value,m=document.getElementById('pinMsg');if(!c||!n||!f){m.textContent='Fill all fields.';m.style.color='#b91c1c';return}if(c!==currentUser.pin){m.textContent='Current PIN incorrect.';m.style.color='#b91c1c';return}if(n.length<4){m.textContent='PIN must be at least 4 characters.';m.style.color='#b91c1c';return}if(n!==f){m.textContent='PINs do not match.';m.style.color='#b91c1c';return}const db=loadDB();const u=db.users.find(x=>x.id===currentUser.id);if(u){u.pin=n;saveDB(db);currentUser.pin=n;currentDB=db;m.textContent='PIN updated.';m.style.color='#166534'}}
+
+/* ============================================================
+   TEACHER MODULE
+   ============================================================ */
+let teacherActiveSection='assignments',teacherAssignmentFormType=null;
+function renderTeacherSidebar(){const ec=currentDB.emergencyRequests.filter(r=>r.status==='pending').length;const items=[{id:'assignments',icon:'fa-book-open',label:'Projects'},{id:'corrections',icon:'fa-rotate-left',label:'Corrections'},{id:'emergencyRequests',icon:'fa-triangle-exclamation',label:'Emergency Requests'+(ec>0?` (${ec})`:'')},{id:'projectMarks',icon:'fa-pen',label:'Project Marks'},{id:'notices',icon:'fa-bullhorn',label:'Notices'},{id:'performance',icon:'fa-chart-bar',label:'Class Performance'},{id:'profile',icon:'fa-user-cog',label:'My Profile'}];return items.map(i=>`<div class="nav-item ${teacherActiveSection===i.id?'active':''}" data-section="${i.id}"><i class="fas ${i.icon}"></i><span>${i.label}</span></div>`).join('')}
+function renderTeacherContent(){switch(teacherActiveSection){case'assignments':return renderTeacherAssignments();case'corrections':return renderTeacherCorrections();case'emergencyRequests':return renderTeacherEmergencyRequests();case'projectMarks':return renderTeacherProjectMarks();case'notices':return renderTeacherNotices();case'performance':return renderTeacherPerformance();case'profile':return renderTeacherProfile();default:return renderTeacherAssignments()}}
+
+function renderTeacherEmergencyRequests(){const reqs=getTeacherEmergencyRequests(getTeacherClasses());const pc=reqs.filter(r=>r.status==='pending').length;let list='';if(!reqs.length)list=`<div class="empty-state"><i class="fas fa-check-circle"></i><br>No emergency requests.</div>`;else reqs.forEach(r=>{const p=getProjectById(r.assignmentId);const s=currentDB.users.find(u=>u.id===r.studentId);if(!p||!s)return;const cc=r.status==='approved'?'emergency-approved':r.status==='rejected'?'emergency-rejected':'';const sb=r.status==='approved'?'emergency-status-approved':r.status==='rejected'?'emergency-status-rejected':r.status==='expired'?'emergency-status-expired':'emergency-status-pending';const sl=r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':r.status==='expired'?'Expired':'Pending Review';list+=`<div class="emergency-card ${cc}" style="margin-bottom:1rem;"><div class="emergency-header"><h4><i class="fas fa-triangle-exclamation"></i> ${p.title} <span class="text-muted" style="font-weight:400;font-size:.82rem;">(${p.subject})</span></h4><span class="emergency-status-badge ${sb}">${sl}</span></div><div style="font-size:.85rem;color:#475569;margin-bottom:.3rem;"><strong>Student:</strong> ${s.name} (${s.id}) · <strong>Class:</strong> ${p.class}${p.section?' - '+p.section:''} · <strong>Due:</strong> ${formatDate(p.dueDate)}</div><div class="emergency-message">${r.reason}</div><div class="emergency-meta"><span><i class="fas fa-calendar-alt"></i> Requested: ${formatDateTime(r.createdAt)}</span>${r.revisedDeadline?`<span><i class="fas fa-clock"></i> Revised: ${formatDateTime(r.revisedDeadline)}</span>`:''}</div>${r.status==='pending'?`<div class="emergency-actions"><button class="btn btn-sm btn-success" onclick="teacherApproveEmergency('${r.id}')"><i class="fas fa-check"></i> Approve</button><button class="btn btn-sm btn-danger" onclick="teacherRejectEmergency('${r.id}')"><i class="fas fa-times"></i> Reject</button></div>`:''}</div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-triangle-exclamation"></i> Emergency Requests ${pc>0?`<span class="reminder-count-badge">${pc} pending</span>`:''}</h3></div>${list}</div>`}
+window.teacherApproveEmergency=function(rid){const r=currentDB.emergencyRequests.find(x=>x.id===rid);if(!r||r.status!=='pending')return alert('Request unavailable.');const p=getProjectById(r.assignmentId);const ds=prompt(`Approve for ${getUserName(r.studentId)}\nProject: ${p.title}\n\nRevised deadline (YYYY-MM-DD HH:MM):`,'');if(ds===null||!ds.trim())return;const d=new Date(ds);if(isNaN(d.getTime())||d<=new Date())return alert('Invalid/future date required.');const resp=prompt('Response (optional):','');if(resp===null)return;const db=loadDB();const rd=db.emergencyRequests.find(x=>x.id===rid);rd.status='approved';rd.revisedDeadline=d.toISOString();rd.teacherId=currentUser.id;rd.teacherResponse=resp.trim()||'Approved.';rd.resolvedAt=new Date().toISOString();db.reminders.forEach(x=>{if(x.studentId===rd.studentId&&x.assignmentId===rd.assignmentId){x.dueDate=d.toISOString();x.message=`"${p.title}" (${p.subject}) is due on ${formatDate(d.toISOString())}.`;x.read=false;x.readAt=null}});saveDB(db);currentDB=db;render();alert('Approved.')}
+window.teacherRejectEmergency=function(rid){const r=currentDB.emergencyRequests.find(x=>x.id===rid);if(!r||r.status!=='pending')return alert('Request unavailable.');const resp=prompt('Reason for rejection:','');if(resp===null)return;if(!resp.trim())return alert('Reason required.');const db=loadDB();const rd=db.emergencyRequests.find(x=>x.id===rid);rd.status='rejected';rd.teacherId=currentUser.id;rd.teacherResponse=resp.trim();rd.resolvedAt=new Date().toISOString();saveDB(db);currentDB=db;render();alert('Rejected.')}
+
+function renderTeacherAssignments(){const tcs=getTeacherClasses();if(!tcs.length)return`<div class="card"><div class="empty-state"><i class="fas fa-folder-open"></i><br>No classes assigned.</div></div>`;let form='';if(teacherAssignmentFormType){form=`<div style="background:#f8fafc;padding:1.5rem;border-radius:16px;margin-bottom:1.5rem;border:1px solid #eef2f6;"><h4 style="margin-bottom:1rem;">Assign New Project</h4><div class="form-row"><div class="form-group"><label>Title *</label><input id="assignTitle" class="form-control"></div><div class="form-group"><label>Subject *</label><input id="assignSubject" class="form-control"value="${currentUser.subject || ''}" readonly
+style="background:#f1f5f9;"></div></div><div class="form-row"><div class="form-group">
+<label>Assigned Class</label>
+<input type="text" class="form-control"
+value="${tcs.length ? tcs[0].class + (tcs[0].section ? ' - ' + tcs[0].section : '') : ''}"
+readonly style="background:#f1f5f9;">
+<input type="hidden" id="assignClass"
+value="${tcs.length ? tcs[0].class : ''}">
+<input type="hidden" id="assignSection"
+value="${tcs.length ? tcs[0].section || '' : ''}">
+</div><div class="form-group"><label>Due Date *</label><input type="date" id="assignDueDate" class="form-control"></div></div><div class="form-group"><label>Instructions</label><textarea id="assignInstructions" class="form-control" rows="3"></textarea></div><div class="form-group"><label>Reference File (optional)</label><input type="file" id="assignAttachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png" style="padding:.5rem;"></div><div style="display:flex;gap:.5rem;margin-top:1rem;"><button class="btn btn-primary" onclick="teacherSaveAssignment()">Create Project</button><button class="btn btn-outline" onclick="teacherCloseAssignmentForm()">Cancel</button></div></div>`}let html=form;tcs.forEach(tc=>{const cls=tc.class,sec=tc.section||'';const projs = currentDB.projects.filter(
+    p => isTeacherProjectAllowed(p) &&
+         p.class === cls &&
+         (p.section === sec || !p.section)
+);html+=`<div class="card"><div class="card-header"><h3><i class="fas fa-diagram-project"></i> ${currentUser.subject || 'Projects'} — Class ${cls}${sec?' - '+sec:''}</h3><button class="btn btn-sm btn-primary" onclick="teacherShowAssignmentForm()">+ Assign Project</button></div>`;if(!projs.length)html+=`<div class="empty-state"><i class="fas fa-inbox"></i><br>No projects.</div>`;else projs.forEach(p=>{const subs=currentDB.submissions.filter(s=>s.assignmentId===p.id);const students=currentDB.users.filter(u=>u.role==='student'&&u.class===cls&&(u.section===sec||!sec));const sidSet=new Set(subs.map(s=>s.studentId));const ns=students.filter(s=>!sidSet.has(s.id));let sr='';if(!subs.length)sr=`<tr><td colspan="7" class="empty-state" style="padding:1rem;">No submissions.</td></tr>`;else subs.forEach(s=>{const st=currentDB.users.find(u=>u.id===s.studentId);if(!st)return;const c=getCorrection(s.studentId,p.id);const em=getEmergencyRequest(s.studentId,p.id);let cs='—';if(c){cs=c.status==='pending'?'<span class="correction-status-badge correction-status-pending">Pending</span>':c.status==='resubmitted'?'<span class="correction-status-badge correction-status-resubmitted">Resubmitted</span>':'<span class="correction-status-badge correction-status-missed">Missed</span>'}const md=(s.marks!==null&&s.marks!==undefined)?s.marks:'—';const isMiss=c&&c.status==='missed';const emb=em&&em.status==='approved'?'<span class="emergency-status-badge emergency-status-approved" style="margin-left:.3rem;">Emergency</span>':'';sr+=`<tr><td>${st.name} <span class="text-muted">(${st.id})</span>${emb}</td><td>${st.roll||'—'}</td><td><div style="display:flex;gap:.3rem;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="viewSubmissionFile('${s.id}')"><i class="fas fa-eye"></i> View</button><button class="btn btn-sm btn-outline" onclick="downloadSubmissionFile('${s.id}')"><i class="fas fa-download"></i></button></div></td><td>${cs}</td><td>${isMiss?'<strong style="color:#991b1b;">0</strong>':md}</td><td>${formatDate(s.submittedAt)}</td><td><button class="btn btn-sm btn-outline" onclick="teacherOpenCorrectionForm('${s.studentId}','${p.id}')"><i class="fas fa-rotate-left"></i> Correction</button></td></tr>`});let nr='';if(!ns.length)nr=`<tr><td colspan="4" class="empty-state" style="padding:1rem;">All submitted.</td></tr>`;else ns.forEach(st=>{nr+=`<tr><td>${st.name} <span class="text-muted">(${st.id})</span></td><td>${st.roll||'—'}</td><td><span class="status-badge status-not-submitted">Pending</span></td><td>—</td></tr>`});const att=p.attachmentName?`<span class="attachment-badge"><i class="fas fa-paperclip"></i> ${p.attachmentName}</span>`:'';html+=`<div style="border:1px solid #eef2f6;border-radius:12px;padding:1rem;margin-bottom:1rem;"><h4 style="font-size:.95rem;margin-bottom:.3rem;"><i class="fas fa-diagram-project"></i> ${p.title} <span class="text-muted" style="font-weight:400;font-size:.82rem;">(${p.subject})</span> ${att}</h4>${p.instructions?`<p style="font-size:.83rem;color:#475569;margin-bottom:.3rem;">${p.instructions}</p>`:''}<p style="font-size:.78rem;color:#64748b;margin-bottom:.6rem;">Due: ${formatDate(p.dueDate)}</p><div style="display:flex;gap:.4rem;margin-bottom:.6rem;"><button class="btn btn-sm btn-outline" onclick="teacherEditProject('${p.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="teacherDeleteProject('${p.id}')">Delete</button></div><h5 style="font-size:.82rem;margin-bottom:.3rem;color:#166534;">✅ Submitted (${subs.length})</h5><div style="overflow-x:auto;margin-bottom:.6rem;"><table><thead><tr><th>Name</th><th>Roll</th><th>File</th><th>Correction</th><th>Marks</th><th>Submitted</th><th>Action</th></tr></thead><tbody>${sr}</tbody></table></div><h5 style="font-size:.82rem;margin-bottom:.3rem;color:#991b1b;">⏳ Pending (${ns.length})</h5><div style="overflow-x:auto;"><table><thead><tr><th>Name</th><th>Roll</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${nr}</tbody></table></div></div>`});html+=`</div>`});return html}
+
+window.teacherShowAssignmentForm=function(t){teacherAssignmentFormType=t||'project';render()}
+window.teacherCloseAssignmentForm=function(){teacherAssignmentFormType=null;render()}
+
+window.teacherSaveAssignment = async function () {
+    const title = document.getElementById('assignTitle').value.trim();
+    const subject = document.getElementById('assignSubject').value.trim();
+    const cls = document.getElementById('assignClass').value;
+    const sec = document.getElementById('assignSection').value;
+    const due = document.getElementById('assignDueDate').value;
+    const inst = document.getElementById('assignInstructions').value.trim();
+    const att = document.getElementById('assignAttachment').files[0];
+
+    if (!title || !subject || !cls || !due) {
+        alert('Title, Subject, Class, Due Date required.');
+        return;
+    }
+
+    const { data: classRow, error: classError } = await supabaseClient
+        .from('classes')
+        .select('id')
+        .eq('grade', cls)
+        .eq('section', sec || '')
+        .maybeSingle();
+
+    if (classError || !classRow) {
+        alert('Class not found in Supabase. Check the selected class and section.');
+        return;
+    }
+
+    const id = generateId();
+
+    const rec = {
+        id,
+        type: 'project',
+        title,
+        subject,
+        class: cls,
+        section: sec || '',
+        dueDate: new Date(due).toISOString(),
+        instructions: inst,
+        createdAt: new Date().toISOString(),
+        teacherId: currentUser.id,
+        attachmentName: att ? att.name : null
+    };
+
+    const { error } = await supabaseClient
+        .from('app_projects')
+        .insert({
+            id: id,
+            data: rec,
+            created_by: currentUser.authUserId,
+            class_id: classRow.id
+        });
+
+    if (error) {
+        alert('Could not save project to Supabase: ' + error.message);
+        return;
+    }
+
+    const db = loadDB();
+    db.projects.push(rec);
+    saveDB(db);
+    currentDB = db;
+
+    if (att) {
+        const reader = new FileReader();
+        reader.onload = async function (e) {
+            await idbPutFile(id + '_att', e.target.result);
+            teacherAssignmentFormType = null;
+            render();
+        };
+        reader.readAsDataURL(att);
+    } else {
+        teacherAssignmentFormType = null;
+        render();
+    }
+};
+
+
+window.teacherEditProject = async function (id) {
+    const p = getProjectById(id);
+    if (!p) return;
+
+    const title = prompt('Title:', p.title);
+    if (title === null) return;
+
+    const subject = prompt('Subject:', p.subject);
+    if (subject === null) return;
+
+    const due = prompt(
+        'Due date (YYYY-MM-DD):',
+        p.dueDate ? p.dueDate.substring(0, 10) : ''
+    );
+    if (due === null) return;
+
+    const inst = prompt('Instructions:', p.instructions || '');
+    if (inst === null) return;
+
+    const updatedProject = {
+        ...p,
+        title: title.trim() || p.title,
+        subject: subject.trim() || p.subject,
+        dueDate: due ? new Date(due).toISOString() : p.dueDate,
+        instructions: inst
+    };
+
+    const { error } = await supabaseClient
+        .from('app_projects')
+        .update({ data: updatedProject })
+        .eq('id', id);
+
+    if (error) {
+        alert('Could not update project in Supabase: ' + error.message);
+        return;
+    }
+
+    const db = loadDB();
+    const index = db.projects.findIndex(x => x.id === id);
+
+    if (index !== -1) {
+        db.projects[index] = updatedProject;
+    }
+
+    saveDB(db);
+    currentDB = db;
+    render();
+};
+
+window.teacherDeleteProject=function(id){if(!confirm('Delete project and all related submissions/corrections?'))return;const db=loadDB();db.projects=db.projects.filter(p=>p.id!==id);db.submissions=db.submissions.filter(s=>s.assignmentId!==id);db.corrections=db.corrections.filter(c=>c.assignmentId!==id);db.emergencyRequests=db.emergencyRequests.filter(r=>r.assignmentId!==id);db.reminders=db.reminders.filter(r=>r.assignmentId!==id);db.aiReviews=db.aiReviews.filter(a=>a.projectId!==id);saveDB(db);currentDB=db;render()}
+
+function renderTeacherCorrections(){const tcs=getTeacherClasses();const set=new Set(tcs.map(t=>t.class+'||'+(t.section||'')));const cs=currentDB.corrections.filter(c=>{const p=getProjectById(c.assignmentId);return p&&set.has(p.class+'||'+(p.section||''))}).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let list='';if(!cs.length)list=`<div class="empty-state"><i class="fas fa-check-circle"></i><br>No corrections.</div>`;else cs.forEach(c=>{const p=getProjectById(c.assignmentId);const s=currentDB.users.find(u=>u.id===c.studentId);const cc=c.status==='missed'?'correction-missed':c.status==='resubmitted'?'correction-resubmitted':'';const sb=c.status==='missed'?'correction-status-missed':c.status==='resubmitted'?'correction-status-resubmitted':'correction-status-pending';const sl=c.status==='missed'?'Missed':c.status==='resubmitted'?'Resubmitted':'Pending';list+=`<div class="correction-card ${cc}" style="margin-bottom:1rem;"><div class="correction-header"><h4>${p?p.title:'Project'} — ${s?s.name:'Student'}</h4><span class="correction-status-badge ${sb}">${sl}</span></div><div class="correction-message">${c.message}</div><div class="correction-meta"><span><i class="fas fa-calendar-alt"></i> Deadline: ${formatDateTime(c.deadline)}</span><span><i class="fas fa-user"></i> ${s?s.id:'—'}</span></div><div class="correction-actions">${c.resubmissionId?`<button class="btn btn-sm btn-primary" onclick="viewSubmissionFile('${c.resubmissionId}')"><i class="fas fa-eye"></i> View Corrected File</button>`:''}</div></div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-rotate-left"></i> Correction Requests</h3></div>${list}</div>`}
+
+window.teacherOpenCorrectionForm=function(sid,pid){const p=getProjectById(pid);const msg=prompt(`Correction instructions for ${getUserName(sid)} on "${p.title}":`,'');if(msg===null||!msg.trim())return;const dl=prompt('Correction deadline (YYYY-MM-DD HH:MM):','');if(dl===null||!dl.trim())return;const d=new Date(dl);if(isNaN(d.getTime()))return alert('Invalid date.');const db=loadDB();db.corrections.push({id:generateId(),studentId:sid,assignmentId:pid,teacherId:currentUser.id,message:msg.trim(),deadline:d.toISOString(),status:'pending',createdAt:new Date().toISOString(),resolvedAt:null,resubmissionId:null,resubmissionFileName:null,resubmittedAt:null});saveDB(db);currentDB=db;render();alert('Correction request sent.')}
+
+function renderTeacherProjectMarks(){const tcs=getTeacherClasses();const set=new Set(tcs.map(t=>t.class+'||'+(t.section||'')));const subs=currentDB.submissions.filter(s=>{const p=getProjectById(s.assignmentId);return p&&set.has(p.class+'||'+(p.section||''))});let rows='';if(!subs.length)rows=`<tr><td colspan="6" class="empty-state"><i class="fas fa-pen"></i><br>No submissions to grade.</td></tr>`;else subs.forEach(s=>{const p=getProjectById(s.assignmentId);const st=currentDB.users.find(u=>u.id===s.studentId);if(!p||!st)return;const c=getCorrection(s.studentId,p.id);const isMiss=c&&c.status==='missed';const md=isMiss?'<strong style="color:#991b1b;">0</strong>':(s.marks!==null&&s.marks!==undefined?s.marks:'—');rows+=`<tr><td>${st.name}<br><span class="text-muted">${st.id}</span></td><td>${p.title}<br><span class="text-muted">${p.subject}</span></td><td>${md}</td><td>${formatDate(s.submittedAt)}</td><td><input type="number" class="marks-input" id="mk_${s.id}" value="${s.marks!==null&&s.marks!==undefined?s.marks:''}" placeholder="0"><button class="btn btn-sm btn-primary" style="margin-left:.3rem;" onclick="teacherSaveMarks('${s.id}')">Save</button></td><td><button class="btn btn-sm btn-outline" onclick="viewSubmissionFile('${s.id}')"><i class="fas fa-eye"></i> View</button></td></tr>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-pen"></i> Project Marks</h3></div><div style="overflow-x:auto;"><table><thead><tr><th>Student</th><th>Project</th><th>Current</th><th>Submitted</th><th>Assign Marks</th><th>File</th></tr></thead><tbody>${rows}</tbody></table></div><p class="text-muted" style="margin-top:.8rem;">AI never assigns marks. Teacher input only.</p></div>`}
+window.teacherSaveMarks=function(sid){const inp=document.getElementById('mk_'+sid);const v=inp.value;if(v===''||v===null)return alert('Enter marks.');const n=Number(v);if(isNaN(n)||n<0||n>100)return alert('Marks must be 0–100.');const db=loadDB();const s=db.submissions.find(x=>x.id===sid);if(!s)return;s.marks=n;s.marksOverridden=true;s.gradedAt=new Date().toISOString();s.gradedBy=currentUser.id;saveDB(db);currentDB=db;render()}
+
+function renderTeacherNotices(){const ns=currentDB.notices.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let list='';if(!ns.length)list=`<div class="empty-state"><i class="fas fa-bullhorn"></i><br>No notices.</div>`;else ns.forEach(n=>{list+=`<div class="notice-item"><div class="notice-content"><h4>${n.title}</h4><p>${n.content}</p><div class="notice-meta">${formatDate(n.createdAt)} · ${n.author}</div></div></div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-bullhorn"></i> Notices</h3></div>${list}</div>`}
+
+function renderTeacherPerformance(){const tcs=getTeacherClasses();const set=new Set(tcs.map(t=>t.class+'||'+(t.section||'')));const projs=currentDB.projects.filter(p=>set.has(p.class+'||'+(p.section||'')));const students=currentDB.users.filter(u=>u.role==='student'&&set.has(u.class+'||'+(u.section||'')));let rows='';students.forEach(st=>{const myProjs=projs.filter(p=>p.class===st.class&&(p.section===st.section||!p.section));const subs=currentDB.submissions.filter(s=>s.studentId===st.id&&myProjs.some(p=>p.id===s.assignmentId));const graded=subs.filter(s=>s.marks!==null&&s.marks!==undefined);const avg=graded.length?(graded.reduce((a,b)=>a+b.marks,0)/graded.length).toFixed(1):'—';const cs=getStudentCorrections(st.id);const pend=cs.filter(c=>c.status==='pending').length;const miss=cs.filter(c=>c.status==='missed').length;const late=subs.filter(s=>{const p=getProjectById(s.assignmentId);return p&&new Date(s.submittedAt)>new Date(p.dueDate)}).length;rows+=`<tr><td>${st.name} <span class="text-muted">(${st.id})</span></td><td>${myProjs.length}</td><td>${subs.length}</td><td>${myProjs.length-subs.length}</td><td>${avg}</td><td>${pend}</td><td>${miss}</td><td>${late}</td></tr>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-chart-bar"></i> Class Performance</h3></div><div style="overflow-x:auto;"><table><thead><tr><th>Student</th><th>Projects</th><th>Submitted</th><th>Pending</th><th>Avg</th><th>Pending Corr.</th><th>Missed</th><th>Late</th></tr></thead><tbody>${rows||'<tr><td colspan="8" class="empty-state">No data.</td></tr>'}</tbody></table></div><p class="text-muted" style="margin-top:.8rem;">Data derived from stored submissions and evaluations. AI advisory reports available via backend integration.</p></div>`}
+
+function renderTeacherProfile(){return`<div class="card"><div class="card-header"><h3><i class="fas fa-user-cog"></i> My Profile</h3></div><div style="max-width:500px;"><div class="form-group"><label>Teacher ID</label><input class="form-control" value="${currentUser.id}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Name</label><input class="form-control" value="${currentUser.name}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Subject</label><input class="form-control" value="${currentUser.subject||'—'}" disabled style="background:#f1f5f9;"></div><div class="form-group"><label>Assigned Classes</label><input class="form-control" value="${(currentUser.classes||[]).map(c=>c.class+(c.section?' - '+c.section:'')).join(', ')||'—'}" disabled style="background:#f1f5f9;"></div><hr style="margin:1.5rem 0;border:none;border-top:1px solid #e2e8f0;"><h4 style="margin-bottom:1rem;">Change PIN</h4><div class="form-group"><label>Current PIN</label><input type="password" id="curPin" class="form-control"></div><div class="form-group"><label>New PIN</label><input type="password" id="newPin" class="form-control"></div><div class="form-group"><label>Confirm New PIN</label><input type="password" id="confPin" class="form-control"></div><button class="btn btn-primary" onclick="changePin()">Update PIN</button><div id="pinMsg" style="margin-top:.5rem;font-size:.85rem;"></div></div></div>`}
+
+/* ============================================================
+   ADMIN MODULE
+   ============================================================ */
+let adminActiveSection='students';
+function renderAdminSidebar(){const items=[{id:'students',icon:'fa-user-graduate',label:'Students'},{id:'teachers',icon:'fa-user-tie',label:'Teachers'},{id:'projects',icon:'fa-diagram-project',label:'Projects'},{id:'monitoring',icon:'fa-eye',label:'Monitoring'},{id:'emergency',icon:'fa-triangle-exclamation',label:'Emergency Requests'},{id:'notices',icon:'fa-bullhorn',label:'Notices'}];return items.map(i=>`<div class="nav-item ${adminActiveSection===i.id?'active':''}" data-section="${i.id}"><i class="fas ${i.icon}"></i><span>${i.label}</span></div>`).join('')}
+function renderAdminContent(){switch(adminActiveSection){case'students':return renderAdminStudents();case'teachers':return renderAdminTeachers();case'projects':return renderAdminProjects();case'monitoring':return renderAdminMonitoring();case'emergency':return renderAdminEmergency();case'notices':return renderAdminNotices();default:return renderAdminStudents()}}
+
+
+function renderAdminStudents() {
+    const students = currentDB.users.filter(
+    u => u.role === 'student' && !(u.id === 'STU1001' && u.name === 'Rahul')
+);
+    let rows = '';
+
+    if (!students.length) {
+        rows = `<tr><td colspan="6" class="empty-state">
+            <i class="fas fa-user-graduate"></i><br>No students.
+        </td></tr>`;
+    } else {
+        students.forEach(s => {
+            rows += `<tr>
+                <td>${s.id}</td>
+                <td>${s.name}</td>
+                <td>${s.class || '—'}${s.section ? ' - ' + s.section : ''}</td>
+                <td>${s.roll || '—'}</td>
+                <td><span class="status-badge ${s.active === false ? 'status-inactive' : 'status-active'}">${s.active === false ? 'Inactive' : 'Active'}</span></td>
+                <td class="action-cell">
+                    <button class="btn btn-sm btn-outline" onclick="adminToggleUser('${s.id}')">${s.active === false ? 'Activate' : 'Deactivate'}</button>
+                    <button class="btn btn-sm btn-outline" onclick="adminEditStudent('${s.id}')">Edit</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    return `
+    <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+            <h3><i class="fas fa-key"></i> Activation Codes</h3>
+            <button class="btn btn-sm btn-primary"
+                onclick="adminLoadActivationCodes()">
+                Refresh Codes
+            </button>
+        </div>
+        <div id="adminActivationCodesList" style="padding:15px;">
+            <p class="text-muted">Click Refresh Codes to view pending student and teacher activation codes.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-graduate"></i> Students</h3>
+            <button class="btn btn-sm btn-primary" onclick="adminAddStudent()">+ Add Student</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Class</th>
+                        <th>Roll</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    </div>`;
+}
+
+window.adminLoadActivationCodes = async function (role) {
+    const container = document.getElementById('adminActivationCodesList');
+    if (!container) return;
+
+    container.textContent = 'Loading activation codes...';
+
+    try {
+        const { data, error } =
+            await supabaseClient.functions.invoke('get-activation-codes');
+
+        if (error) throw error;
+
+        if (!data || !data.success) {
+            throw new Error(data?.error || 'Unable to retrieve activation codes.');
+        }
+
+        const accounts = (data.accounts || []).filter(
+            account => account.role === role
+        );
+
+        if (!accounts.length) {
+            container.textContent =
+                'No pending, unexpired activation codes found.';
+            return;
+        }
+
+        const table = document.createElement('table');
+        table.style.width = '100%';
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Login ID</th>
+                    <th>Name</th>
+                    <th>Activation Code</th>
+                    <th>Expires</th>
+                </tr>
+            </thead>
+            <tbody></tbody>`;
+
+        const tbody = table.querySelector('tbody');
+
+        accounts.forEach(account => {
+            const tr = document.createElement('tr');
+
+            [
+                account.login_id,
+                account.full_name,
+                account.activation_code,
+                new Date(account.expires_at).toLocaleString()
+            ].forEach(value => {
+                const td = document.createElement('td');
+                td.textContent = value || '—';
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+
+        container.replaceChildren(table);
+
+    } catch (error) {
+        container.textContent =
+            'Error loading activation codes: ' +
+            (error.message || error);
+    }
+};
+   window.adminAddStudent = function () {
+    const overlay = document.createElement('div');
+
+    overlay.style.cssText = `
+        position:fixed; inset:0; background:rgba(0,0,0,.55);
+        display:flex; align-items:center; justify-content:center;
+        z-index:9999; padding:20px;
+    `;
+
+    overlay.innerHTML = `
+        <div style="background:white; width:100%; max-width:480px;
+                    padding:26px; border-radius:12px; max-height:90vh;
+                    overflow-y:auto; box-shadow:0 10px 35px rgba(0,0,0,.2);">
+            <h2 style="margin:0 0 20px; color:#0b1e33;">Add New Student</h2>
+
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label>Student Name</label>
+                    <input class="form-control" id="newStudentName"
+                           type="text" placeholder="Enter full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Class</label>
+                    <input class="form-control" id="newStudentClass"
+                           type="text" placeholder="Example: 10" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Section</label>
+                    <input class="form-control" id="newStudentSection"
+                           type="text" placeholder="Example: A">
+                </div>
+
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input class="form-control" id="newStudentRoll"
+                           type="text" placeholder="Enter roll number">
+                </div>
+
+                <div id="addStudentError"
+                     style="color:#dc2626; margin:10px 0;"></div>
+
+                <div style="display:flex; justify-content:flex-end;
+                            gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-outline"
+                            id="cancelAddStudent">Cancel</button>
+                    <button type="submit" class="btn btn-primary"
+                            id="submitAddStudent">Create Student</button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const form = overlay.querySelector('#addStudentForm');
+    const errorBox = overlay.querySelector('#addStudentError');
+    const submitButton = overlay.querySelector('#submitAddStudent');
+
+    overlay.querySelector('#cancelAddStudent').onclick = () => {
+        overlay.remove();
+    };
+
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.remove();
+    });
+
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const name = overlay.querySelector('#newStudentName').value.trim();
+        const cls = overlay.querySelector('#newStudentClass').value.trim();
+        const sec = overlay.querySelector('#newStudentSection').value.trim();
+        const roll = overlay.querySelector('#newStudentRoll').value.trim();
+
+        if (!name || !cls) {
+            errorBox.textContent = 'Student name and class are required.';
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Creating...';
+        errorBox.textContent = '';
+
+        try {
+
+            const { data, error } = await supabaseClient.functions.invoke(
+    'create-account',
+    {
+        body: {
+            role: 'student',
+            full_name: name,
+            grade: cls,
+            section: sec.trim().toUpperCase()
+        }
+    }
+);
+
+            if (error) {
+                let details = error.message;
+
+                if (error.context) {
+                    try {
+                        details = await error.context.clone().text();
+                    } catch (_) {}
+                }
+
+                throw new Error(details);
+            }
+
+            if (!data || !data.success) {
+                throw new Error(
+                    data?.error || 'Student account creation failed.'
+                );
+            }
+
+            const id = data.login_id;
+
+            const db = loadDB();
+
+            db.users.push({
+                id: id,
+                role: 'student',
+                name: name,
+                class: cls,
+                section: sec,
+                roll: roll,
+                pin: null,
+                active: true
+            });
+
+            saveDB(db);
+            currentDB = db;
+
+            overlay.remove();
+
+            alert(
+                'Student account created successfully!\n\n' +
+                'Student ID: ' + data.login_id + '\n' +
+                'Activation Code: ' + data.activation_code + '\n\n' +
+                'Share these credentials privately with the student.\n' +
+                'Activation expires in' + (data.experies_in_minutes || 10) + 'minutes.'
+            );
+
+            render();
+
+        } catch (error) {
+            console.error('Student creation error:', error);
+            errorBox.textContent = error.message || 'Student creation failed.';
+            submitButton.disabled = false;
+            submitButton.textContent = 'Create Student';
+        }
+    });
+};
+
+
+window.adminEditStudent=function(id){const db=loadDB();const u=db.users.find(x=>x.id===id);if(!u)return;const name=prompt('Name:',u.name);if(name===null)return;const cls=prompt('Class:',u.class||'');if(cls===null)return;const sec=prompt('Section:',u.section||'');if(sec===null)return;const roll=prompt('Roll:',u.roll||'');if(roll===null)return;u.name=name||u.name;u.class=cls;u.section=sec;u.roll=roll;saveDB(db);currentDB=db;render()}
+window.adminToggleUser=function(id){const db=loadDB();const u=db.users.find(x=>x.id===id);if(!u)return;u.active=u.active===false;saveDB(db);currentDB=db;render()}
+
+function renderAdminTeachers() {
+    const ts = currentDB.users.filter(u => u.role === 'teacher');
+    let rows = '';
+
+    if (!ts.length) {
+        rows = `<tr><td colspan="6" class="empty-state">
+            <i class="fas fa-user-tie"></i><br>No teachers.
+        </td></tr>`;
+    } else {
+        ts.forEach(t => {
+            rows += `<tr>
+                <td>${t.id}</td>
+                <td>${t.name}</td>
+                <td>${t.subject || '—'}</td>
+                <td>${(t.classes || []).map(c =>
+                    c.class + (c.section ? ' - ' + c.section : '')
+                ).join(', ') || '—'}</td>
+                <td><span class="status-badge ${
+                    t.active === false ? 'status-inactive' : 'status-active'
+                }">${t.active === false ? 'Inactive' : 'Active'}</span></td>
+                <td class="action-cell">
+                    <button class="btn btn-sm btn-outline"
+                        onclick="adminToggleUser('${t.id}')">
+                        ${t.active === false ? 'Activate' : 'Deactivate'}
+                    </button>
+                    <button class="btn btn-sm btn-outline"
+                        onclick="adminEditTeacher('${t.id}')">Edit</button>
+                </td>
+            </tr>`;
+        });
+    }
+
+    return `
+    <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+            <h3><i class="fas fa-key"></i> Teacher Activation Codes</h3>
+            <button class="btn btn-sm btn-primary"
+                onclick="adminLoadActivationCodes('teacher')">
+                Refresh Codes
+            </button>
+        </div>
+        <div id="adminActivationCodesList" style="padding:15px;">
+            <p class="text-muted">Loading teacher activation codes...</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-tie"></i> Teachers</h3>
+            <button class="btn btn-sm btn-primary"
+                onclick="adminAddTeacher()">+ Add Teacher</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Subject</th>
+                        <th>Classes</th><th>Status</th><th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    </div>`;
+}
+
+window.adminAddTeacher = function () {
+    const overlay = document.createElement('div');
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,.55);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        z-index:9999;
+        padding:20px;
+    `;
+
+    overlay.innerHTML = `
+        <div style="
+            background:white;
+            width:100%;
+            max-width:480px;
+            padding:26px;
+            border-radius:12px;
+            max-height:90vh;
+            overflow-y:auto;
+            box-shadow:0 10px 35px rgba(0,0,0,.2);
+        ">
+            <h2 style="margin:0 0 20px;color:#0b1e33;">
+                Add New Teacher
+            </h2>
+
+            <form id="addTeacherForm">
+
+                <div class="form-group">
+                    <label>Teacher Name</label>
+                    <input class="form-control"
+                        id="newTeacherName"
+                        type="text"
+                        placeholder="Enter full name"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input class="form-control"
+                        id="newTeacherSubject"
+                        type="text"
+                        placeholder="Enter subject"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label>Assigned Classes</label>
+                    <input class="form-control"
+                        id="newTeacherClasses"
+                        type="text"
+                        placeholder="Example: 10-A, 9-B"
+                        required>
+                    <small style="color:#64748b;">
+                        Separate multiple classes with commas.
+                    </small>
+                </div>
+
+                <div id="addTeacherError"
+                    style="color:#dc2626;margin:10px 0;white-space:pre-wrap;">
+                </div>
+
+                <div style="
+                    display:flex;
+                    justify-content:flex-end;
+                    gap:10px;
+                    margin-top:20px;
+                ">
+                    <button type="button"
+                        class="btn btn-outline"
+                        id="cancelAddTeacher">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                        class="btn btn-primary">
+                        Create Teacher
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#cancelAddTeacher').onclick = () => {
+        overlay.remove();
+    };
+
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.remove();
+    });
+
+    overlay.querySelector('#addTeacherForm').addEventListener('submit', async e => {
+        e.preventDefault();
+
+        const errorBox = overlay.querySelector('#addTeacherError');
+        const submitButton = overlay.querySelector('button[type="submit"]');
+
+        const name = overlay.querySelector('#newTeacherName').value.trim();
+        const subject = overlay.querySelector('#newTeacherSubject').value.trim();
+        const classesStr = overlay.querySelector('#newTeacherClasses').value.trim();
+
+        if (!name || !subject || !classesStr) {
+            errorBox.textContent = 'Please fill all required fields.';
+            return;
+        }
+
+        const classes = classesStr
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .map(s => {
+                const parts = s.split('-').map(x => x.trim());
+
+                return {
+                    grade: parts[0],
+                    section: parts[1] || ''
+                };
+            });
+
+        if (classes.some(c => !c.grade || c.grade.length > 20)) {
+            errorBox.textContent =
+                'Enter classes in the format 10-A, 9-B.';
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Creating...';
+        errorBox.textContent = '';
+
+        try {
+            const { data: sessionData, error: sessionError } =
+                await supabaseClient.auth.getSession();
+
+            if (sessionError || !sessionData.session) {
+                throw new Error(
+                    'Admin session not found. Please log in again.'
+                );
+            }
+
+            const id = generateTeacherId();
+
+            const { data, error } =
+                await supabaseClient.functions.invoke(
+                    'create-account',
+                    {
+                        body: {
+                            login_id: id,
+                            role: 'teacher',
+                            full_name: name,
+                            subject: subject,
+                            classes: classes,
+                            existing_teacher_ids: loadDB().users
+        .filter(u => u.role === 'teacher')
+        .map(u => String(u.id).trim().toUpperCase())
+                        },
+                        headers: {
+                            Authorization:
+                                'Bearer ' + sessionData.session.access_token
+                        }
+                    }
+                );
+
+            if (error) {
+                let message = error.message || 'Teacher creation failed.';
+
+                if (error.context) {
+                    try {
+                        const responseText =
+                            await error.context.clone().text();
+
+                        const responseData = JSON.parse(responseText);
+
+                        message =
+                            responseData.error ||
+                            responseData.message ||
+                            message;
+
+                        if (responseData.details) {
+                            message += '\n' + responseData.details;
+                        }
+                    } catch (_) {
+                        // Keep the original error message.
+                    }
+                }
+
+                throw new Error(message);
+            }
+
+            if (!data || !data.success) {
+                throw new Error(
+                    data?.error || data?.message ||
+                    'Teacher account creation failed.'
+                );
+            }
+
+            const db = loadDB();
+
+            db.users.push({
+                id: data.login_id,
+                role: 'teacher',
+                name: name,
+                subject: subject,
+                classes: classes.map(c => ({
+                    class: c.grade,
+                    section: c.section
+                })),
+                pin: null,
+                active: true
+            });
+
+            saveDB(db);
+            currentDB = db;
+
+            overlay.remove();
+
+            render();
+
+            alert(
+                'Teacher account created successfully!\n\n' +
+                'Teacher ID: ' + data.login_id + '\n' +
+                'Activation Code: ' + data.activation_code + '\n' +
+                'Expires in: ' +
+                (data.expires_in_minutes || 24) + ' minutes'
+            );
+
+        } catch (error) {
+            errorBox.textContent =
+                error.message || 'Unable to create teacher account.';
+
+            submitButton.disabled = false;
+            submitButton.textContent = 'Create Teacher';
+        }
+    });
+};
+window.adminEditTeacher=function(id){const db=loadDB();const u=db.users.find(x=>x.id===id);if(!u)return;const name=prompt('Name:',u.name);if(name===null)return;const subject=prompt('Subject (required):',u.subject||'');if(subject===null)return;if(!subject.trim()){alert('Subject is mandatory.');return}const classesStr=prompt('Classes (comma separated):',(u.classes||[]).map(c=>c.class+(c.section?'-'+c.section:'')).join(', '));if(classesStr===null)return;u.name=name||u.name;u.subject=subject.trim();u.classes=classesStr.split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const [c,sec]=s.split('-').map(x=>x.trim());return{class:c,section:sec||''}});saveDB(db);currentDB=db;render()}
+
+function renderAdminProjects(){const projs=currentDB.projects.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let rows='';if(!projs.length)rows=`<tr><td colspan="6" class="empty-state"><i class="fas fa-diagram-project"></i><br>No projects.</td></tr>`;else projs.forEach(p=>{const subs=currentDB.submissions.filter(s=>s.assignmentId===p.id).length;rows+=`<tr><td>${p.title}</td><td>${p.subject}</td><td>${p.class}${p.section?' - '+p.section:''}</td><td>${formatDate(p.dueDate)}</td><td>${subs}</td><td><button class="btn btn-sm btn-outline" onclick="adminEditProject('${p.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="teacherDeleteProject('${p.id}')">Delete</button></td></tr>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-diagram-project"></i> All Projects</h3></div><div style="overflow-x:auto;"><table><thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Due</th><th>Submissions</th><th>Actions</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+window.adminEditProject=function(id){window.teacherEditProject(id)}
+
+function renderAdminMonitoring(){const students=currentDB.users.filter(u=>u.role==='student');let rows='';students.forEach(st=>{const myProjs=currentDB.projects.filter(p=>p.class===st.class&&(p.section===st.section||!p.section));const subs=currentDB.submissions.filter(s=>s.studentId===st.id&&myProjs.some(p=>p.id===s.assignmentId));const graded=subs.filter(s=>s.marks!==null&&s.marks!==undefined);const avg=graded.length?(graded.reduce((a,b)=>a+b.marks,0)/graded.length).toFixed(1):'—';rows+=`<tr><td>${st.name} <span class="text-muted">(${st.id})</span></td><td>${st.class||'—'}${st.section?' - '+st.section:''}</td><td>${myProjs.length}</td><td>${subs.length}</td><td>${myProjs.length-subs.length}</td><td>${avg}</td></tr>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-eye"></i> Project Monitoring</h3></div><div style="overflow-x:auto;"><table><thead><tr><th>Student</th><th>Class</th><th>Projects</th><th>Submitted</th><th>Pending</th><th>Avg</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty-state">No students.</td></tr>'}</tbody></table></div></div>`}
+
+function renderAdminEmergency(){const reqs=currentDB.emergencyRequests.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let list='';if(!reqs.length)list=`<div class="empty-state"><i class="fas fa-check-circle"></i><br>No emergency requests.</div>`;else reqs.forEach(r=>{const p=getProjectById(r.assignmentId);const s=currentDB.users.find(u=>u.id===r.studentId);if(!p||!s)return;const cc=r.status==='approved'?'emergency-approved':r.status==='rejected'?'emergency-rejected':'';const sb=r.status==='approved'?'emergency-status-approved':r.status==='rejected'?'emergency-status-rejected':r.status==='expired'?'emergency-status-expired':'emergency-status-pending';const sl=r.status==='approved'?'Approved':r.status==='rejected'?'Rejected':r.status==='expired'?'Expired':'Pending Review';list+=`<div class="emergency-card ${cc}" style="margin-bottom:1rem;"><div class="emergency-header"><h4>${p.title} — ${s.name}</h4><span class="emergency-status-badge ${sb}">${sl}</span></div><div class="emergency-message">${r.reason}</div><div class="emergency-meta"><span>Requested: ${formatDateTime(r.createdAt)}</span>${r.revisedDeadline?`<span>Revised: ${formatDateTime(r.revisedDeadline)}</span>`:''}</div>${r.status==='pending'?`<div class="emergency-actions"><button class="btn btn-sm btn-success" onclick="teacherApproveEmergency('${r.id}')">Approve</button><button class="btn btn-sm btn-danger" onclick="teacherRejectEmergency('${r.id}')">Reject</button></div>`:''}</div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-triangle-exclamation"></i> Emergency Requests</h3></div>${list}</div>`}
+
+function renderAdminNotices(){const ns=currentDB.notices.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));let list='';if(!ns.length)list=`<div class="empty-state"><i class="fas fa-bullhorn"></i><br>No notices.</div>`;else ns.forEach(n=>{list+=`<div class="notice-item"><div class="notice-content"><h4>${n.title}</h4><p>${n.content}</p><div class="notice-meta">${formatDate(n.createdAt)} · ${n.author}</div></div><button class="btn btn-sm btn-danger" onclick="adminDeleteNotice('${n.id}')">Delete</button></div>`});return`<div class="card"><div class="card-header"><h3><i class="fas fa-bullhorn"></i> Notices</h3><button class="btn btn-sm btn-primary" onclick="adminAddNotice()">+ New Notice</button></div>${list}</div>`}
+
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+render();
+</script>
+</body>
+</html>
